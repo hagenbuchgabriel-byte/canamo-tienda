@@ -686,7 +686,7 @@
 
     var btns = document.createElement('div');
     btns.className = 'nh-btns';
-    btns.innerHTML = '<a href="/borcegos">Ver borcegos</a><a href="/zapatos">Ver zapatos</a><a href="/zapatillas">Ver zapatillas</a>' +
+    btns.innerHTML = '<a href="/borcegos">Ver borcegos</a><a href="/zapatos">Ver zapatos</a><a href="/zapatillas">Ver zapatillas</a><a href="/canamo-en-datos">Canamo en datos</a>' +
       '<a class="nh-wa" href="https://wa.me/541178404747?text=Hola!%20Quiero%20visitar%20el%20local" target="_blank" rel="noopener">Escribinos por WhatsApp</a>';
     c.appendChild(btns);
 
@@ -1017,7 +1017,7 @@
 
     var btns = document.createElement('div');
     btns.className = 'op-btns';
-    btns.innerHTML = '<a href="/borcegos">Ver borcegos</a><a href="/nuestra-historia">Nuestra historia</a>' +
+    btns.innerHTML = '<a href="/borcegos">Ver borcegos</a><a href="/nuestra-historia">Nuestra historia</a><a href="/canamo-en-datos">Canamo en datos</a>' +
       '<a class="op-wa" href="https://wa.me/541178404747?text=Hola!%20Tengo%20una%20consulta" target="_blank" rel="noopener">Escribinos por WhatsApp</a>';
     c.appendChild(btns);
   }
