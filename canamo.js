@@ -37,6 +37,7 @@
   try { notaBlog(); } catch (e) {}
   try { opiniones(); } catch (e) {}
   try { enDatos(); } catch (e) {}
+  try { numerosHome(); } catch (e) {}
   var form = document.getElementById('add_to_cart-form');
   if (!form || typeof stock === 'undefined') return; // no es una pagina de producto
 
@@ -330,7 +331,7 @@
       boton.textContent = '¡Sumado!';
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ event: 'combina_sumar', cx_sumado: p.nombre, cx_tipo: p.etiqueta, cx_desde: path, cx_valor: Number(p.info.precio) });
-      build_cart(r.data, true, r.message && r.message.description);
+      volarAlCarrito(el.querySelector('img'), function () { build_cart(r.data, true, r.message && r.message.description); });
       setTimeout(function () { boton.disabled = false; boton.textContent = 'Sumar'; }, 2500);
     }).fail(function (x) {
       var j = x.responseJSON || {};
@@ -620,6 +621,15 @@
       '.nh .nh-btns{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 10px}' +
       '.nh .nh-btns a{flex:1 1 160px;text-align:center;background:#111;color:#fff;border-radius:999px;padding:13px 16px;font-weight:600;text-decoration:none}' +
       '.nh .nh-btns a.nh-wa{background:#25d366}' +
+      /* Animacion de la linea de tiempo */
+      '.nh .nh-prog{position:absolute;left:-3px;top:0;width:3px;height:0;background:linear-gradient(#c08a52,#8a5a2b);border-radius:3px;box-shadow:0 0 10px rgba(192,138,82,.6)}' +
+      '.nh .nh-anim .nh-item{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}' +
+      '.nh .nh-anim .nh-item:before{transform:scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1) .15s}' +
+      '.nh .nh-anim .nh-item.nh-in{opacity:1;transform:none}' +
+      '.nh .nh-anim .nh-item.nh-in:before{transform:scale(1)}' +
+      '.nh .nh-anim .nh-foto{clip-path:inset(0 0 100% 0);transition:clip-path 1s cubic-bezier(.6,0,.2,1) .25s}' +
+      '.nh .nh-anim .nh-in .nh-foto{clip-path:inset(0 0 0 0)}' +
+      '.nh .nh-nums li{transition:transform .25s ease}.nh .nh-nums li:hover{transform:translateY(-4px)}' +
       '@media(max-width:600px){.nh-hero{min-height:380px}.nh-hero .nh-big{font-size:24px}.nh .nh-foto img{height:300px}}';
     var st = document.createElement('style');
     st.textContent = css;
@@ -682,6 +692,31 @@
           });
         });
       }
+    });
+
+    // Animacion: la linea se dibuja al bajar, los hitos aparecen y los numeros cuentan
+    if (!sinMovimiento()) {
+      c.querySelectorAll('.nh-tl').forEach(function (tl) {
+        tl.classList.add('nh-anim');
+        var prog = document.createElement('span');
+        prog.className = 'nh-prog';
+        tl.insertBefore(prog, tl.firstChild);
+        tl.querySelectorAll('.nh-item').forEach(function (it) {
+          alVer(it, function () { it.classList.add('nh-in'); }, '0px 0px -18% 0px');
+        });
+        var pend = false;
+        var mover = function () {
+          pend = false;
+          var r = tl.getBoundingClientRect();
+          var h = Math.max(0, Math.min(r.height, innerHeight * 0.7 - r.top));
+          prog.style.height = h + 'px';
+        };
+        addEventListener('scroll', function () { if (!pend) { pend = true; requestAnimationFrame(mover); } }, { passive: true });
+        mover();
+      });
+    }
+    c.querySelectorAll('.nh-nums').forEach(function (ul) {
+      alVer(ul, function () { ul.querySelectorAll('b').forEach(contar); });
     });
 
     var btns = document.createElement('div');
@@ -1103,6 +1138,107 @@
     s.className = 'cx-datos';
     s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': grafo });
     document.head.appendChild(s);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Animaciones (livianas, sin librerias). Se apagan si el celular      */
+  /* tiene "reducir movimiento" activado.                                */
+  /* ------------------------------------------------------------------ */
+  function sinMovimiento() {
+    return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  // "Sumar": la foto vuela hasta el carrito y el carrito rebota
+  function volarAlCarrito(img, listo) {
+    var fin = function () { try { listo(); } catch (e) {} };
+    var destino = [].filter.call(document.querySelectorAll('.cart-qty, [class*="item--cart"], [href*="carrito"], [uk-toggle*="cart"]'), function (e) {
+      var r = e.getBoundingClientRect();
+      return r.width > 0 && r.top < 160 && r.top > -5;
+    })[0];
+    if (!img || !destino || sinMovimiento() || !img.animate) { fin(); return; }
+    var a = img.getBoundingClientRect(), b = destino.getBoundingClientRect();
+    var clon = img.cloneNode();
+    clon.removeAttribute('loading');
+    clon.style.cssText = 'position:fixed;z-index:2147483000;pointer-events:none;object-fit:cover;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);' +
+      'left:' + a.left + 'px;top:' + a.top + 'px;width:' + a.width + 'px;height:' + a.height + 'px;margin:0';
+    document.body.appendChild(clon);
+    var dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    var vuelo = clon.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1, borderRadius: '12px' },
+      { transform: 'translate(' + dx * 0.45 + 'px,' + (dy * 0.45 - 90) + 'px) scale(.55) rotate(-8deg)', opacity: 1, offset: 0.45 },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.08) rotate(-20deg)', opacity: .5, borderRadius: '50%' }
+    ], { duration: 750, easing: 'cubic-bezier(.45,.05,.35,1)' });
+    vuelo.onfinish = function () {
+      clon.remove();
+      destino.animate([
+        { transform: 'scale(1)' }, { transform: 'scale(1.45) rotate(-8deg)' }, { transform: 'scale(.9)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }
+      ], { duration: 550, easing: 'ease-out' });
+      setTimeout(fin, 350);
+    };
+  }
+
+  // Cuenta de 0 al numero del texto (ej. "40.000", "4,8", "2020", "100 %")
+  function contar(el) {
+    var t = el.textContent, m = t.match(/(\d[\d.]*)(,(\d+))?/);
+    if (!m || sinMovimiento()) return;
+    var entero = parseInt(m[1].replace(/\./g, ''), 10), dec = m[3] ? m[3].length : 0;
+    var meta = dec ? parseFloat(entero + '.' + m[3]) : entero;
+    var desde = meta >= 1900 && meta <= 2100 ? meta - 12 : 0; // anos: cuenta corta
+    var antes = t.slice(0, m.index), despues = t.slice(m.index + m[0].length);
+    var miles = m[1].indexOf('.') > -1;
+    var fmt = function (n) {
+      var s = dec ? n.toFixed(dec).replace('.', ',') : String(Math.round(n));
+      if (miles) s = s.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return antes + s + despues;
+    };
+    var t0 = null, dur = 1400;
+    el.textContent = fmt(desde);
+    var paso = function (ts) {
+      t0 = t0 || ts;
+      var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(desde + (meta - desde) * e);
+      if (k < 1) requestAnimationFrame(paso); else el.textContent = t;
+    };
+    requestAnimationFrame(paso);
+  }
+
+  // Ejecuta fn una vez cuando el elemento entra en pantalla
+  function alVer(el, fn, margen) {
+    if (!('IntersectionObserver' in window)) { fn(el); return; }
+    var io = new IntersectionObserver(function (ents) {
+      ents.forEach(function (en) { if (en.isIntersecting) { io.unobserve(en.target); fn(en.target); } });
+    }, { rootMargin: margen || '0px 0px -12% 0px' });
+    io.observe(el);
+  }
+
+  // Home: franja de numeros que cuentan solos
+  function numerosHome() {
+    if (location.pathname.replace(/\/$/, '') !== '') return;
+    if (document.querySelector('.cx-nums')) return;
+    var ref = document.querySelector('.block-purchase-info') || document.querySelector('.block-grill-images');
+    if (!ref) return;
+    var st = document.createElement('style');
+    st.textContent = '.cx-nums{max-width:1100px;margin:10px auto 30px;padding:0 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;font-family:inherit}' +
+      '.cx-nums a,.cx-nums div{display:block;background:#111;color:#fff;border-radius:16px;padding:22px 10px;text-align:center;text-decoration:none;font-size:14px;line-height:1.35;' +
+      'opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}' +
+      '.cx-nums.cx-on a,.cx-nums.cx-on div{opacity:1;transform:none}' +
+      '.cx-nums>*:nth-child(2){transition-delay:.1s}.cx-nums>*:nth-child(3){transition-delay:.2s}.cx-nums>*:nth-child(4){transition-delay:.3s}' +
+      '.cx-nums b{display:block;font-size:34px;line-height:1.1;color:#f3c98b;margin-bottom:6px;font-variant-numeric:tabular-nums}' +
+      '.cx-nums a:hover{background:#222}' +
+      '@media(max-width:700px){.cx-nums{grid-template-columns:repeat(2,1fr)}.cx-nums b{font-size:28px}}' +
+      '@media(prefers-reduced-motion:reduce){.cx-nums a,.cx-nums div{opacity:1;transform:none;transition:none}}';
+    document.head.appendChild(st);
+    var box = document.createElement('div');
+    box.className = 'cx-nums';
+    box.innerHTML = '<a href="/nuestra-historia"><b>40.000</b>clientes en todo el país</a>' +
+      '<a href="/opiniones"><b>4,8 ★</b>en Google</a>' +
+      '<a href="/nuestra-historia"><b>2020</b>fabricando en Mataderos</a>' +
+      '<a href="https://www.instagram.com/canamo.calzado/" target="_blank" rel="noopener"><b>73 mil</b>seguidores en Instagram</a>';
+    ref.insertAdjacentElement('afterend', box);
+    alVer(box, function () {
+      box.classList.add('cx-on');
+      box.querySelectorAll('b').forEach(contar);
+    });
   }
 
   function medirCompra() {
