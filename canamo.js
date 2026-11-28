@@ -36,6 +36,7 @@
   try { historia(); } catch (e) {}
   try { notaBlog(); } catch (e) {}
   try { opiniones(); } catch (e) {}
+  try { enDatos(); } catch (e) {}
   var form = document.getElementById('add_to_cart-form');
   if (!form || typeof stock === 'undefined') return; // no es una pagina de producto
 
@@ -1019,6 +1020,89 @@
     btns.innerHTML = '<a href="/borcegos">Ver borcegos</a><a href="/nuestra-historia">Nuestra historia</a>' +
       '<a class="op-wa" href="https://wa.me/541178404747?text=Hola!%20Tengo%20una%20consulta" target="_blank" rel="noopener">Escribinos por WhatsApp</a>';
     c.appendChild(btns);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Canamo en datos (/canamo-en-datos): el texto se carga en Empretienda */
+  /* (Editar paginas). Listas "Dato: valor" -> tablas; preguntas (h3+p)  */
+  /* -> FAQ; datos para Google: AboutPage + FAQPage.                     */
+  /* ------------------------------------------------------------------ */
+  function enDatos() {
+    if (location.pathname.replace(/\/$/, '') !== '/canamo-en-datos') return;
+    var c = document.querySelector('.page__content');
+    if (!c || c.classList.contains('cd')) return;
+    c.classList.add('cd');
+    var URL_P = 'https://www.canamo.com.ar/canamo-en-datos';
+
+    document.title = 'Canamo en datos: fábrica de calzado en Mataderos, envíos, talles y pagos';
+    var md = document.querySelector('meta[name="description"]');
+    if (!md) { md = document.createElement('meta'); md.name = 'description'; document.head.appendChild(md); }
+    md.content = 'Todo sobre Canamo: fábrica de borcegos, zapatos y zapatillas en Mataderos (CABA) desde 2020. Talles 35 al 46, envíos a todo el país, pagos, cambios y horarios del taller.';
+
+    var css = '.cd{max-width:900px;margin:0 auto;font-size:16px;line-height:1.7;color:#222}' +
+      '.cd>p:first-child{font-size:18px;background:#f6f1ea;border-left:4px solid #8a5a2b;border-radius:10px;padding:16px 18px}' +
+      '.cd h2{font-size:24px;margin:40px 0 14px;text-transform:none;letter-spacing:0}' +
+      '.cd h2:after{content:"";display:block;width:56px;height:4px;background:#8a5a2b;border-radius:2px;margin-top:10px}' +
+      '.cd table.cd-t{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #eee;border-radius:14px;overflow:hidden;margin:0 0 10px}' +
+      '.cd table.cd-t th,.cd table.cd-t td{text-align:left;vertical-align:top;padding:11px 16px;border-bottom:1px solid #f0f0f0;font-size:15px}' +
+      '.cd table.cd-t tr:last-child th,.cd table.cd-t tr:last-child td{border-bottom:0}' +
+      '.cd table.cd-t th{width:34%;background:#faf7f2;font-weight:600;color:#5a3a1a}' +
+      '.cd h3{font-size:16px;background:#f6f1ea;border-radius:10px 10px 0 0;padding:12px 14px;margin:12px 0 0;text-transform:none}' +
+      '.cd h3+p{border:1px solid #f0e9df;border-top:0;border-radius:0 0 10px 10px;padding:10px 14px;margin:0}' +
+      '.cd .cd-btns{display:flex;flex-wrap:wrap;gap:10px;margin:30px 0 10px}' +
+      '.cd .cd-btns a{flex:1 1 160px;text-align:center;background:#111;color:#fff;border-radius:999px;padding:13px 16px;font-weight:600;text-decoration:none}' +
+      '.cd .cd-btns a.cd-wa{background:#25d366}' +
+      '@media(max-width:600px){.cd table.cd-t th,.cd table.cd-t td{display:block;width:auto}.cd table.cd-t th{border-bottom:0;padding-bottom:2px}}';
+    var st = document.createElement('style');
+    st.textContent = css;
+    document.head.appendChild(st);
+
+    // Listas "Dato: valor" -> tabla de dos columnas
+    [].forEach.call(c.querySelectorAll('ul'), function (ul) {
+      var items = [].map.call(ul.querySelectorAll('li'), function (li) {
+        var t = li.innerHTML, i = li.textContent.indexOf(':');
+        if (i < 1) return null;
+        var j = t.indexOf(':');
+        return [t.slice(0, j).replace(/<[^>]+>/g, '').trim(), t.slice(j + 1).trim()];
+      });
+      if (!items.length || items.some(function (x) { return !x; })) return;
+      var tb = document.createElement('table');
+      tb.className = 'cd-t';
+      tb.innerHTML = items.map(function (x) { return '<tr><th scope="row">' + x[0] + '</th><td>' + x[1] + '</td></tr>'; }).join('');
+      ul.replaceWith(tb);
+    });
+
+    // Preguntas frecuentes (h3 + p)
+    var faq = [].map.call(c.querySelectorAll('h3'), function (h) {
+      var p = h.nextElementSibling;
+      return p && p.tagName === 'P' ? { '@type': 'Question', name: h.textContent.trim(), acceptedAnswer: { '@type': 'Answer', text: p.textContent.trim() } } : null;
+    }).filter(Boolean);
+
+    var btns = document.createElement('div');
+    btns.className = 'cd-btns';
+    btns.innerHTML = '<a href="/guia-de-talles">Guía de talles</a><a href="/opiniones">Opiniones</a><a href="/nuestra-historia">Nuestra historia</a>' +
+      '<a class="cd-wa" href="https://wa.me/541178404747?text=Hola!%20Tengo%20una%20consulta" target="_blank" rel="noopener">Escribinos por WhatsApp</a>';
+    c.appendChild(btns);
+
+    if (document.querySelector('script.cx-datos')) return;
+    var grafo = [{
+      '@type': 'AboutPage', '@id': URL_P + '#pagina', url: URL_P, name: document.title, inLanguage: 'es-AR',
+      description: md.content,
+      about: { '@id': 'https://www.canamo.com.ar/#empresa' },
+      publisher: { '@id': 'https://www.canamo.com.ar/#empresa' }
+    }, {
+      '@type': 'ShoeStore', '@id': 'https://www.canamo.com.ar/#empresa', name: 'Canamo', url: 'https://www.canamo.com.ar/',
+      foundingDate: '2020', areaServed: 'AR', telephone: '+54 11 7840-4747',
+      address: { '@type': 'PostalAddress', streetAddress: 'Av. Larrazábal 1642', addressLocality: 'Mataderos', addressRegion: 'Ciudad Autónoma de Buenos Aires', postalCode: 'C1440CUV', addressCountry: 'AR' },
+      founder: { '@id': 'https://www.canamo.com.ar/nuestra-historia#gabriel' },
+      paymentAccepted: 'Mercado Pago, transferencia bancaria'
+    }];
+    if (faq.length) grafo.push({ '@type': 'FAQPage', '@id': URL_P + '#faq', mainEntity: faq });
+    var s = document.createElement('script');
+    s.type = 'application/ld+json';
+    s.className = 'cx-datos';
+    s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': grafo });
+    document.head.appendChild(s);
   }
 
   function medirCompra() {
