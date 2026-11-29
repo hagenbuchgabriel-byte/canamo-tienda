@@ -38,6 +38,7 @@
   try { opiniones(); } catch (e) {}
   try { enDatos(); } catch (e) {}
   try { numerosHome(); } catch (e) {}
+  try { novedadHome(); } catch (e) {}
   var form = document.getElementById('add_to_cart-form');
   if (!form || typeof stock === 'undefined') return; // no es una pagina de producto
 
@@ -1256,6 +1257,52 @@
       box.classList.add('cx-on');
       box.querySelectorAll('b').forEach(contar);
     });
+  }
+
+  // Home: bloque "Nuevo" para destacar un producto (hoy: Borcego MOTO). Precio leido de su pagina.
+  function novedadHome() {
+    if (location.pathname.replace(/\/$/, '') !== '') return;
+    if (document.querySelector('.cx-nuevo')) return;
+    var ref = document.querySelector('.block-products-set');
+    if (!ref) return;
+    var URLP = '/borcegos/borcego-moto', I = 'https://d22fxaf9t8d39k.cloudfront.net/';
+    var st = document.createElement('style');
+    st.textContent = '.cx-nuevo{max-width:1100px;margin:20px auto 40px;padding:0 16px;font-family:inherit}' +
+      '.cx-nuevo .cn-in{display:grid;grid-template-columns:1fr 1fr;background:#111;color:#fff;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.18)}' +
+      '.cx-nuevo .cn-foto{position:relative;min-height:420px;background:#222}' +
+      '.cx-nuevo .cn-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s ease}' +
+      '.cx-nuevo .cn-in:hover .cn-foto img{transform:scale(1.04)}' +
+      '.cx-nuevo .cn-txt{padding:42px 40px;display:flex;flex-direction:column;justify-content:center}' +
+      '.cx-nuevo .cn-tag{display:inline-block;align-self:flex-start;background:#f3c98b;color:#111;font-weight:800;font-size:12px;letter-spacing:2px;border-radius:999px;padding:6px 14px;margin-bottom:14px}' +
+      '.cx-nuevo h2{color:#fff;font-size:38px;line-height:1.1;margin:0 0 12px;text-transform:none;letter-spacing:0}' +
+      '.cx-nuevo .cn-sub{color:#ccc;font-size:16px;line-height:1.55;margin:0 0 18px}' +
+      '.cx-nuevo ul{list-style:none;padding:0;margin:0 0 22px}' +
+      '.cx-nuevo li{position:relative;padding-left:28px;margin-bottom:9px;font-size:15px;color:#eee}' +
+      '.cx-nuevo li:before{content:"✓";position:absolute;left:0;top:0;color:#f3c98b;font-weight:800}' +
+      '.cx-nuevo .cn-precio{font-size:30px;font-weight:800;margin:0 0 4px;color:#fff}' +
+      '.cx-nuevo .cn-precio s{font-size:17px;font-weight:400;color:#999;margin-left:10px}' +
+      '.cx-nuevo .cn-trf{font-size:14px;color:#f3c98b;margin:0 0 20px}' +
+      '.cx-nuevo .cn-btn{align-self:flex-start;background:#fff;color:#111;border-radius:999px;padding:14px 28px;font-weight:700;text-decoration:none;transition:transform .2s ease,background .2s}' +
+      '.cx-nuevo .cn-btn:hover{transform:translateY(-2px);background:#f3c98b}' +
+      '@media(max-width:800px){.cx-nuevo .cn-in{grid-template-columns:1fr}.cx-nuevo .cn-foto{min-height:340px}.cx-nuevo .cn-txt{padding:28px 22px}.cx-nuevo h2{font-size:30px}.cx-nuevo .cn-btn{align-self:stretch;text-align:center}}';
+    document.head.appendChild(st);
+    var box = document.createElement('section');
+    box.className = 'cx-nuevo';
+    box.innerHTML = '<div class="cn-in"><a class="cn-foto" href="' + URLP + '"><img src="' + I + 'e01bf734ad2b225507180c69339e09ed4165394531b6ae57d87bf0fc76787b7710140.jpg" alt="Borcego MOTO negro para moto, de Canamo" loading="lazy"></a>' +
+      '<div class="cn-txt"><span class="cn-tag">NUEVO</span><h2>Borcego MOTO</h2>' +
+      '<p class="cn-sub">El borcego para los que van en moto todos los días. Hecho en nuestro taller de Mataderos.</p>' +
+      '<ul><li>Refuerzo en la puntera para pasar los cambios</li><li>Protecciones en los tobillos</li><li>Base tractor de goma Spanzor</li><li>Cuero sintético fácil de limpiar · Talles 39 al 46</li></ul>' +
+      '<p class="cn-precio"></p><p class="cn-trf"></p>' +
+      '<a class="cn-btn" href="' + URLP + '">Ver el Borcego MOTO</a></div></div>';
+    ref.insertAdjacentElement('afterend', box);
+    fetch(URLP).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+      var m = html.match(/var s_producto = (.*?);\s*\n/), p = null;
+      try { p = JSON.parse(m[1]); } catch (e) {}
+      if (!p || !p.precio) return;
+      var f = function (n) { return '$' + Math.round(n).toLocaleString('de-DE'); };
+      box.querySelector('.cn-precio').innerHTML = f(p.precio) + (p.precio_anterior > p.precio ? '<s>' + f(p.precio_anterior) + '</s>' : '');
+      box.querySelector('.cn-trf').textContent = f(p.precio * 0.9) + ' con transferencia (10 % OFF)';
+    }).catch(function () {});
   }
 
   function medirCompra() {
