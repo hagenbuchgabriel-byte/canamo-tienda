@@ -202,10 +202,12 @@
   var LON_N = W + 'londres-negra-cosida-zapatilla-urbana', LON_B = W + 'zapatillas-londres-blancas';
   var PAN_N = W + 'pancha-canamo-lona-negra', PAN_T = W + 'pancha-canamo-lona-tostado';
   var KAN_N = W + 'nautico-kansas-negro-gris-lona', KAN_T = W + 'nautico-kansas-tostado';
+  var MOTO = '/borcegos/borcego-moto', MILAN = '/borcegos/borcego-negro-milan-con-cierre';
 
   var OTRO_COLOR = 'Mismo modelo, otro color';
   var JUNTOS = 'Se lleva mucho con este modelo';
   var COMBINA = 'Combina en color';
+  var OTRO_NEGRO = 'Otro borcego negro';
 
   // Los 2 productos principales que se compran junto con cada uno (ventas abril-noviembre 2026)
   var REGLAS = {};
@@ -215,6 +217,7 @@
   regla(TISON_T, TISON_N, OTRO_COLOR, TISON_R, OTRO_COLOR);
   regla(TISON_C, TISON_N, OTRO_COLOR, TISON_R, OTRO_COLOR);
   regla('/borcegos/borcego-negro-milan-con-cierre', TISON_T, JUNTOS, TISON_R, JUNTOS);
+  regla(MOTO, TISON_N, OTRO_NEGRO, MILAN, OTRO_NEGRO); // nuevo (29/11): sin ventas todavia
   regla(NAZ_N, NAZ_M, OTRO_COLOR, TISON_T, JUNTOS);
   regla(Z + 'zapato-nazare-negro-base-negra-acordonado', NAZ_M, OTRO_COLOR, TISON_N, JUNTOS);
   regla(NAZ_M, NAZ_N, OTRO_COLOR, TISON_R, JUNTOS);
@@ -245,7 +248,7 @@
   function libre(u) { return u && usados.indexOf(u) === -1; }
 
   // Un solo calzado, y de otro modelo (no el mismo en otro color)
-  function modelo(u) { var m = u.match(/tison|milan|nazare|tolhuin|holbox|londres|pancha|kansas|cinturon/); return m ? m[0] : u; }
+  function modelo(u) { var m = u.match(/tison|milan|moto|nazare|tolhuin|holbox|londres|pancha|kansas|cinturon/); return m ? m[0] : u; }
   var esMarron = /marron|roble|tostado|camel|chocolate|suela/.test(path);
   var lista = [];
   (REGLAS[path] || []).concat([[esMarron ? NAZ_M : NAZ_N, COMBINA]], RESERVA).forEach(function (x) {
@@ -760,8 +763,22 @@
   function notasBlog() {
     var I = 'https://d22fxaf9t8d39k.cloudfront.net/';
     var BORCEGOS = ['/borcegos/borcego-tison-negro', '/borcegos/borcego-tison-roble', '/borcegos/borcego-tison-tostado',
-      '/borcegos/borcego-tison-camel-edicion-limitada', '/borcegos/borcego-negro-milan-con-cierre'];
+      '/borcegos/borcego-tison-camel-edicion-limitada', '/borcegos/borcego-negro-milan-con-cierre', '/borcegos/borcego-moto'];
     return {
+      'borcegos-para-moto-como-elegir-uno-para-pasar-los-cambios': {
+        fecha: '2026-11-29',
+        productos: { tras: /nuestro borcego para moto/i, lista: ['/borcegos/borcego-moto', '/borcegos/borcego-tison-negro', '/borcegos/borcego-negro-milan-con-cierre'] },
+        fotos: [
+          { tras: /qué tiene que tener/i, imgs: [[I + 'cbf1ca56160b9ab184f540ceb9b4817763833fbc384160b9d14d09abbd612ac210140.jpg', 'Puntera reforzada para los cambios'],
+            [I + 'c1294ae31ae577bf20b30a5b103a131b7ebb2985a870e84c274661d32c81518410140.jpg', 'Protecciones en los tobillos'],
+            [I + '593fcdf015c333bcff9f1f63de55d4b5c44ef909ea798271f8bdaa3b76fdf0ce10140.jpg', 'Borcego MOTO negro']] },
+          { tras: /cómo combinarlo/i, imgs: [[I + 'e01bf734ad2b225507180c69339e09ed4165394531b6ae57d87bf0fc76787b7710140.jpg', 'Con jean y campera de cuero'],
+            [I + '4c5b1a54c88fccb23d5da34bf77a328820fd48d761052f3e626acb42cf56c35010140.jpg', 'En la ruta'],
+            [I + '8383136ba018be99bd547d72f215a6029696fb59b0eaf62b73c4030c84d8c4a410140.jpg', 'Total black en la ciudad']] }
+        ],
+        botones: [['/borcegos/borcego-moto', 'Ver el Borcego MOTO'], ['/guia-de-talles', 'Guía de talles']],
+        titulo: 'Borcegos para moto: cómo elegir uno'
+      },
       'borcegos-de-hombre-como-elegir-el-tuyo-modelos-colores-y-talles': {
         fecha: '2026-11-24',
         productos: { tras: /nuestros borcegos/i, lista: BORCEGOS },
