@@ -21,6 +21,10 @@
  */
 (function () {
   'use strict';
+  // Productos renombrados: la direccion vieja manda a la nueva (Empretienda cambia la URL al renombrar)
+  var MOVIDOS = { '/borcegos/borcego-moto': '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada' };
+  var nuevaUrl = MOVIDOS[location.pathname.replace(/\/$/, '')];
+  if (nuevaUrl) { location.replace(nuevaUrl + location.search + location.hash); return; }
   // Se ejecuta cuando la pagina termino de cargar (el archivo se pide de forma asincronica)
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', canamo);
@@ -203,7 +207,7 @@
   var LON_N = W + 'londres-negra-cosida-zapatilla-urbana', LON_B = W + 'zapatillas-londres-blancas';
   var PAN_N = W + 'pancha-canamo-lona-negra', PAN_T = W + 'pancha-canamo-lona-tostado';
   var KAN_N = W + 'nautico-kansas-negro-gris-lona', KAN_T = W + 'nautico-kansas-tostado';
-  var MOTO = '/borcegos/borcego-moto', MILAN = '/borcegos/borcego-negro-milan-con-cierre';
+  var MOTO = '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada', MILAN = '/borcegos/borcego-negro-milan-con-cierre';
 
   var OTRO_COLOR = 'Mismo modelo, otro color';
   var JUNTOS = 'Se lleva mucho con este modelo';
@@ -764,11 +768,11 @@
   function notasBlog() {
     var I = 'https://d22fxaf9t8d39k.cloudfront.net/';
     var BORCEGOS = ['/borcegos/borcego-tison-negro', '/borcegos/borcego-tison-roble', '/borcegos/borcego-tison-tostado',
-      '/borcegos/borcego-tison-camel-edicion-limitada', '/borcegos/borcego-negro-milan-con-cierre', '/borcegos/borcego-moto'];
+      '/borcegos/borcego-tison-camel-edicion-limitada', '/borcegos/borcego-negro-milan-con-cierre', '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada'];
     return {
       'borcegos-para-moto-como-elegir-uno-para-pasar-los-cambios': {
         fecha: '2026-11-29',
-        productos: { tras: /nuestro borcego para moto/i, lista: ['/borcegos/borcego-moto', '/borcegos/borcego-tison-negro', '/borcegos/borcego-negro-milan-con-cierre'] },
+        productos: { tras: /nuestro borcego para moto/i, lista: ['/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada', '/borcegos/borcego-tison-negro', '/borcegos/borcego-negro-milan-con-cierre'] },
         fotos: [
           { tras: /qué tiene que tener/i, imgs: [[I + 'cbf1ca56160b9ab184f540ceb9b4817763833fbc384160b9d14d09abbd612ac210140.jpg', 'Puntera reforzada para los cambios'],
             [I + 'c1294ae31ae577bf20b30a5b103a131b7ebb2985a870e84c274661d32c81518410140.jpg', 'Protecciones en los tobillos'],
@@ -777,7 +781,7 @@
             [I + '4c5b1a54c88fccb23d5da34bf77a328820fd48d761052f3e626acb42cf56c35010140.jpg', 'En la ruta'],
             [I + '8383136ba018be99bd547d72f215a6029696fb59b0eaf62b73c4030c84d8c4a410140.jpg', 'Total black en la ciudad']] }
         ],
-        botones: [['/borcegos/borcego-moto', 'Ver el Borcego MOTO'], ['/guia-de-talles', 'Guía de talles']],
+        botones: [['/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada', 'Ver el Borcego MOTO'], ['/guia-de-talles', 'Guía de talles']],
         titulo: 'Borcegos para moto: cómo elegir uno'
       },
       'borcegos-de-hombre-como-elegir-el-tuyo-modelos-colores-y-talles': {
@@ -1265,7 +1269,7 @@
     if (document.querySelector('.cx-nuevo')) return;
     var ref = document.querySelector('.block-products-set');
     if (!ref) return;
-    var URLP = '/borcegos/borcego-moto', I = 'https://d22fxaf9t8d39k.cloudfront.net/';
+    var URLP = '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada', I = 'https://d22fxaf9t8d39k.cloudfront.net/';
     var st = document.createElement('style');
     st.textContent = '.cx-nuevo{max-width:1100px;margin:20px auto 40px;padding:0 16px;font-family:inherit}' +
       '.cx-nuevo .cn-in{display:grid;grid-template-columns:1fr 1fr;background:#111;color:#fff;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.18)}' +
