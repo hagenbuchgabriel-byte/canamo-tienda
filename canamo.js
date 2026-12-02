@@ -64,6 +64,10 @@
     '.cx-c s{opacity:.5;margin-left:6px}',
     '.cx-c select{height:36px;border:1px solid #0004;border-radius:4px;margin-right:6px;max-width:150px}',
     '.cx-b{height:36px;padding:0 18px;border:0;border-radius:4px;font-weight:600}',
+    /* Celular: version compacta (filas finitas) para que quepa justo debajo del boton de compra */
+    '@media(max-width:700px){.cx{margin:16px 0 4px}.cx h4{font-size:.95rem;margin:0 0 8px}.cx-c{padding:8px 10px;margin-bottom:8px}.cx-c img{width:56px;height:56px}' +
+    '.cx-c>div{display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:center}.cx-c>div>*{grid-column:1}.cx-t{font-size:.62rem}.cx-n{font-size:.85rem;line-height:1.2}' +
+    '.cx-c p{margin:1px 0 3px;font-size:.85rem}.cx-c select{height:30px;font-size:.8rem;max-width:130px;margin:0}.cx-b{grid-column:2!important;grid-row:1/6;height:34px;padding:0 14px}.cx-m{grid-column:1/3!important}}',
     /* Solapas */
     '.cxa{border-top:1px solid #0002}',
     '.cxw .cxa:last-child,.cxd{border-bottom:1px solid #0002}',
@@ -353,10 +357,14 @@
     productos = productos.filter(Boolean);
     var campos = document.querySelector('.product-vip__fields');
     if (!productos.length || !campos) return;
+    // Justo debajo del boton "Agregar al carrito" (antes iba despues de los campos y en celular quedaba casi una pantalla mas abajo)
+    var btnCompra = form.querySelector('button[type=submit], input[type=submit]');
+    var ancla = btnCompra && (btnCompra.closest('.uk-grid-margin') || btnCompra.parentNode);
     var bloque = document.createElement('div');
     bloque.className = 'cx';
     bloque.innerHTML = '<h4 class="text--primary">Combiná con</h4>' + productos.map(tarjeta).join('');
-    campos.parentNode.insertBefore(bloque, campos.nextSibling);
+    if (ancla && ancla.parentNode && form.contains(ancla)) ancla.insertAdjacentElement('afterend', bloque);
+    else campos.parentNode.insertBefore(bloque, campos.nextSibling);
 
     // Si el cliente toca un talle arriba, se copia en los calzados recomendados (no en cinturones)
     var attrs = document.getElementById('product-vip__attributes');
