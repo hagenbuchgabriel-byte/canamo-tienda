@@ -115,6 +115,8 @@
     if (desc.classList.contains('uk-visible@m')) s.caja.classList.add('uk-visible@m');
     desc.parentNode.insertBefore(s.caja, desc);
     s.contenido.appendChild(desc);
+    var g = guiaBlog();
+    if (g) desc.insertAdjacentHTML('beforeend', g);
   });
 
   // Tipo de horma: depende del producto. Para cambiar un texto o agregar un producto, editar HORMAS.
@@ -776,11 +778,40 @@
   /* fotos de modelos, botones y datos de la nota para Google.           */
   /* Para una nota nueva: agregar su direccion en NOTAS.                 */
   /* ------------------------------------------------------------------ */
+  // Link desde el producto a su nota del blog (al final de la descripcion)
+  function guiaBlog() {
+    var p = location.pathname, N = [
+      [/pancha|nautico-kansas/, 'panchas-de-hombre-para-el-verano-cual-elegir-talles-y-como-combinarlas', 'Panchas de hombre para el verano: cuál elegir, talles y cómo combinarlas'],
+      [/borcego-negro-moto/, 'borcegos-para-moto-como-elegir-uno-para-pasar-los-cambios', 'Borcegos para moto: cómo elegir uno para pasar los cambios'],
+      [/tison-negro|milan/, 'borcegos-negros-de-hombre-tison-o-milan-cual-elegir-y-como-usarlos', 'Borcegos negros de hombre: Tison o Milan, cuál elegir'],
+      [/tison-(roble|tostado|camel)/, 'borcegos-marrones-y-camel-para-hombre-roble-tostado-o-camel-cual-elegir', 'Borcegos marrones y camel: Roble, Tostado o Camel, cuál elegir']
+    ];
+    for (var i = 0; i < N.length; i++) {
+      if (N[i][0].test(p)) return '<p style="margin-top:14px;padding:10px 14px;background:#f6f1ea;border-radius:10px">📖 Leé nuestra guía: <a href="/blog/' + N[i][1] + '" style="font-weight:600;text-decoration:underline">' + N[i][2] + '</a></p>';
+    }
+    return '';
+  }
+
   function notasBlog() {
     var I = 'https://d22fxaf9t8d39k.cloudfront.net/';
     var BORCEGOS = ['/borcegos/borcego-tison-negro', '/borcegos/borcego-tison-roble', '/borcegos/borcego-tison-tostado',
       '/borcegos/borcego-tison-camel-edicion-limitada', '/borcegos/borcego-negro-milan-con-cierre', '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada'];
     return {
+      'panchas-de-hombre-para-el-verano-cual-elegir-talles-y-como-combinarlas': {
+        fecha: '2026-12-05',
+        productos: { tras: /nuestras panchas/i, lista: ['/zapatillas/pancha-canamo-lona-tostado', '/zapatillas/pancha-canamo-lona-negra', '/zapatillas/pancha-azul-jean',
+          '/zapatillas/nautico-kansas-tostado', '/zapatillas/nautico-kansas-negro-gris-lona'] },
+        fotos: [
+          { tras: /cuál elegir/i, imgs: [[I + '63dad3a3f2a5c2efed47630cd8ac22a7cfff3a4b363c5d673a97a21394c7a02b10140.jpg', 'Pancha de lona tostado'],
+            [I + '47c6eb7b13f4402ed8830686f96156913447c2708291bbcfa1a1bec855362ded10140.jpg', 'Pancha de lona negra'],
+            [I + '0262e791cb5112bcf1e2292e91f096c3ab45cb65d6fa2302d8e2ba279bd3d24710140.png', 'Pancha azul jean']] },
+          { tras: /cómo combinar/i, imgs: [[I + 'ba72b1fda57d31c664cbe0b4933c8ba4d374788f7cc7f6d0754faca5bd12ef4810140.jpg', 'Pancha tostado con chino'],
+            [I + 'ba074ccd1e06a82351d790554b70cb00bc443575a308568932a629f6813df31c10140.jpg', 'Pancha negra con chino'],
+            [I + '7bac244098a0e545d6053520095faecb609133adbaf8bc0c3c8a599e691d1b7310140.png', 'Pancha jean con bermuda']] }
+        ],
+        botones: [['/zapatillas', 'Ver panchas y zapatillas'], ['/guia-de-talles', 'Guía de talles']],
+        titulo: 'Panchas de hombre para el verano: cuál elegir'
+      },
       'borcegos-para-moto-como-elegir-uno-para-pasar-los-cambios': {
         fecha: '2026-11-29',
         productos: { tras: /nuestro borcego para moto/i, lista: ['/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada', '/borcegos/borcego-tison-negro', '/borcegos/borcego-negro-milan-con-cierre'] },
