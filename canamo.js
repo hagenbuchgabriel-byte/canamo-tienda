@@ -1321,73 +1321,113 @@
   }
 
   // Fotos: permite pellizcar para hacer zoom en el celular (la plantilla lo bloqueaba)
-  // y, en la foto ampliada, tocar/clic hace zoom 2,5x y se recorre moviendo el dedo o el mouse
+  // y, en la foto ampliada, tocar/clic acerca 2,5x en ese punto y se mueve arrastrando (como la galería del celular)
   function zoomFotos() {
     // En iPhone el pellizco ya funciona; si se saca maximum-scale, Safari hace zoom solo al tocar un campo
     var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     var vp = document.querySelector('meta[name=viewport]');
     if (vp && !ios) vp.setAttribute('content', 'width=device-width, initial-scale=1');
 
+    var Z = 2.5;
     var st = document.createElement('style');
-    st.textContent = '.uk-lightbox-items>li>img{cursor:zoom-in;transition:transform .25s ease}' +
-      '.uk-lightbox-items>li>img.cx-zoom{cursor:zoom-out;transform:scale(2.5);touch-action:none;transition:transform .25s ease,transform-origin 0s}' +
+    st.textContent = '.uk-lightbox-items>li>img{cursor:zoom-in;transition:transform .25s ease;will-change:transform}' +
+      '.uk-lightbox-items>li>img.cx-zoom{cursor:grab;touch-action:none}' +
+      '.uk-lightbox-items>li>img.cx-drag{cursor:grabbing;transition:none}' +
       '.cx-zhint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;font-size:13px;padding:7px 14px;border-radius:999px;pointer-events:none;z-index:5;white-space:nowrap}' +
       '.product-vip__images-grid-full-image-lightbox{position:relative;display:block}' +
       '.product-vip__images-grid-full-image-lightbox:after{content:"🔍 Ampliar";position:absolute;right:10px;bottom:10px;background:rgba(255,255,255,.9);color:#111;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;box-shadow:0 1px 4px #0003;pointer-events:none}';
     document.head.appendChild(st);
 
-    var zoomed = function () { return document.querySelector('.uk-lightbox-items img.cx-zoom'); };
-    var mover = function (img, x, y) {
-      var r = img.cxR || img.getBoundingClientRect(); // tamaño sin zoom, guardado al ampliar
-      var px = Math.min(100, Math.max(0, (x - r.left) / r.width * 100));
-      var py = Math.min(100, Math.max(0, (y - r.top) / r.height * 100));
-      img.style.transformOrigin = px + '% ' + py + '%';
+    var img = null, w = 0, h = 0, tx = 0, ty = 0, arr = null, movio = false;
+    var pista = function (t) {
+      var lb = document.querySelector('.uk-lightbox.uk-open');
+      if (!lb) return;
+      var x = lb.querySelector('.cx-zhint');
+      if (x) x.remove();
+      if (!t) return;
+      x = document.createElement('div');
+      x.className = 'cx-zhint';
+      x.textContent = t;
+      lb.appendChild(x);
+      setTimeout(function () { if (x.parentNode) x.remove(); }, 2500);
+    };
+    var pintar = function () {
+      // no deja que la foto se salga: el borde ampliado nunca entra en pantalla
+      var mx = w * (Z - 1) / 2, my = h * (Z - 1) / 2;
+      tx = Math.max(-mx, Math.min(mx, tx));
+      ty = Math.max(-my, Math.min(my, ty));
+      img.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + Z + ')';
     };
     var soltar = function () {
-      document.querySelectorAll('.uk-lightbox-items img.cx-zoom').forEach(function (i) { i.classList.remove('cx-zoom'); });
+      if (img) { img.classList.remove('cx-zoom', 'cx-drag'); img.style.transform = ''; }
+      img = null; arr = null;
     };
+    var tactil = !matchMedia('(hover:hover)').matches;
+    var acercar = function (el, x, y) {
+      soltar();
+      var r = el.getBoundingClientRect();
+      img = el; w = r.width; h = r.height;
+      // el punto tocado queda bajo el dedo
+      tx = -(x - (r.left + w / 2)) * (Z - 1);
+      ty = -(y - (r.top + h / 2)) * (Z - 1);
+      el.classList.add('cx-zoom');
+      pintar();
+      pista(tactil ? 'Arrastrá para mover · tocá para alejar' : 'Arrastrá para mover · clic para alejar');
+      try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'zoom_foto' }); } catch (e) {}
+    };
+    var enLb = function (e) { return e.target.closest && e.target.closest('.uk-lightbox'); };
+
+    // Todo se maneja antes que la galería, para que arrastrar con zoom no pase a la otra foto
+    document.addEventListener('pointerdown', function (e) {
+      if (!img || !enLb(e) || e.target.closest('button, a')) return;
+      e.stopPropagation();
+      e.preventDefault();
+      arr = { x: e.clientX, y: e.clientY, tx: tx, ty: ty };
+      movio = false;
+      img.classList.add('cx-drag');
+    }, true);
+    document.addEventListener('pointermove', function (e) {
+      if (!img || !arr) return;
+      e.stopPropagation();
+      var dx = e.clientX - arr.x, dy = e.clientY - arr.y;
+      if (Math.abs(dx) + Math.abs(dy) > 6) movio = true;
+      tx = arr.tx + dx; ty = arr.ty + dy;
+      pintar();
+    }, true);
+    var fin = function (e) {
+      if (!img || !arr) return;
+      e.stopPropagation();
+      arr = null;
+      img.classList.remove('cx-drag');
+    };
+    document.addEventListener('pointerup', fin, true);
+    document.addEventListener('pointercancel', fin, true);
+    ['touchstart', 'touchmove', 'mousedown'].forEach(function (ev) {
+      document.addEventListener(ev, function (e) {
+        if (img && enLb(e) && !e.target.closest('button, a')) { e.stopPropagation(); if (ev === 'touchmove') e.preventDefault(); }
+      }, { capture: true, passive: false });
+    });
 
     document.addEventListener('click', function (e) {
-      var img = e.target.closest && e.target.closest('.uk-lightbox-items>li>img');
-      if (!img) return;
-      var h = document.querySelector('.uk-lightbox .cx-zhint');
-      if (h) h.remove();
-      if (img.classList.contains('cx-zoom')) { img.classList.remove('cx-zoom'); return; }
-      soltar();
-      var r = img.cxR = img.getBoundingClientRect();
-      img.style.transformOrigin = ((e.clientX - r.left) / r.width * 100) + '% ' + ((e.clientY - r.top) / r.height * 100) + '%';
-      img.classList.add('cx-zoom');
-      try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'zoom_foto' }); } catch (x) {}
-    }, true);
-
-    // Con zoom: el dedo/mouse recorre la foto en vez de pasar a la siguiente
-    var frenar = function (e) {
-      var z = zoomed();
-      if (z && e.target.closest && e.target.closest('.uk-lightbox')) e.stopPropagation();
-    };
-    ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) { document.addEventListener(ev, frenar, true); });
-    document.addEventListener('pointermove', function (e) {
-      var z = zoomed();
-      if (z && e.target.closest && e.target.closest('.uk-lightbox')) { e.stopPropagation(); mover(z, e.clientX, e.clientY); }
-    }, true);
-    document.addEventListener('touchmove', function (e) {
-      var z = zoomed();
-      if (z && e.touches.length === 1 && e.target.closest && e.target.closest('.uk-lightbox')) {
-        e.stopPropagation(); e.preventDefault(); mover(z, e.touches[0].clientX, e.touches[0].clientY);
+      if (!enLb(e)) return;
+      if (img) {
+        if (e.target.closest('button, a')) return;
+        e.stopPropagation(); e.preventDefault();
+        if (!movio) { soltar(); pista(''); } // tocar sin arrastrar = alejar
+        movio = false;
+        return;
       }
-    }, { capture: true, passive: false });
+      var el = e.target.closest('.uk-lightbox-items>li>img');
+      if (el) acercar(el, e.clientX, e.clientY);
+    }, true);
 
-    // Al cambiar de foto o cerrar, se saca el zoom; al abrir, una pista que se va sola
+    // Al cambiar de foto o cerrar, vuelve al tamaño normal; al abrir, una pista que se va sola
     document.addEventListener('itemshow', soltar, true);
     document.addEventListener('hidden', soltar, true);
     document.addEventListener('shown', function (e) {
-      var lb = e.target && e.target.classList && e.target.classList.contains('uk-lightbox') ? e.target : null;
-      if (!lb || lb.querySelector('.cx-zhint')) return;
-      var h = document.createElement('div');
-      h.className = 'cx-zhint';
-      h.textContent = (matchMedia('(hover:hover)').matches ? 'Hacé clic' : 'Tocá') + ' la foto para ampliarla';
-      lb.appendChild(h);
-      setTimeout(function () { if (h.parentNode) h.remove(); }, 3500);
+      if (e.target && e.target.classList && e.target.classList.contains('uk-lightbox')) {
+        pista((tactil ? 'Tocá' : 'Hacé clic en') + ' la foto para acercarla');
+      }
     }, true);
   }
 
