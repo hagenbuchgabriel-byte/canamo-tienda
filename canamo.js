@@ -44,6 +44,7 @@
   try { numerosHome(); } catch (e) {}
   try { novedadHome(); } catch (e) {}
   try { avisoTransferencia(); } catch (e) {}
+  try { zoomFotos(); } catch (e) {}
   var form = document.getElementById('add_to_cart-form');
   if (!form || typeof stock === 'undefined') return; // no es una pagina de producto
 
@@ -1317,6 +1318,77 @@
       box.querySelector('.cn-precio').innerHTML = f(p.precio) + (p.precio_anterior > p.precio ? '<s>' + f(p.precio_anterior) + '</s>' : '');
       box.querySelector('.cn-trf').textContent = f(p.precio * 0.9) + ' con transferencia (10 % OFF)';
     }).catch(function () {});
+  }
+
+  // Fotos: permite pellizcar para hacer zoom en el celular (la plantilla lo bloqueaba)
+  // y, en la foto ampliada, tocar/clic hace zoom 2,5x y se recorre moviendo el dedo o el mouse
+  function zoomFotos() {
+    // En iPhone el pellizco ya funciona; si se saca maximum-scale, Safari hace zoom solo al tocar un campo
+    var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var vp = document.querySelector('meta[name=viewport]');
+    if (vp && !ios) vp.setAttribute('content', 'width=device-width, initial-scale=1');
+
+    var st = document.createElement('style');
+    st.textContent = '.uk-lightbox-items>li>img{cursor:zoom-in;transition:transform .25s ease}' +
+      '.uk-lightbox-items>li>img.cx-zoom{cursor:zoom-out;transform:scale(2.5);touch-action:none;transition:transform .25s ease,transform-origin 0s}' +
+      '.cx-zhint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;font-size:13px;padding:7px 14px;border-radius:999px;pointer-events:none;z-index:5;white-space:nowrap}' +
+      '.product-vip__images-grid-full-image-lightbox{position:relative;display:block}' +
+      '.product-vip__images-grid-full-image-lightbox:after{content:"🔍 Ampliar";position:absolute;right:10px;bottom:10px;background:rgba(255,255,255,.9);color:#111;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;box-shadow:0 1px 4px #0003;pointer-events:none}';
+    document.head.appendChild(st);
+
+    var zoomed = function () { return document.querySelector('.uk-lightbox-items img.cx-zoom'); };
+    var mover = function (img, x, y) {
+      var r = img.cxR || img.getBoundingClientRect(); // tamaño sin zoom, guardado al ampliar
+      var px = Math.min(100, Math.max(0, (x - r.left) / r.width * 100));
+      var py = Math.min(100, Math.max(0, (y - r.top) / r.height * 100));
+      img.style.transformOrigin = px + '% ' + py + '%';
+    };
+    var soltar = function () {
+      document.querySelectorAll('.uk-lightbox-items img.cx-zoom').forEach(function (i) { i.classList.remove('cx-zoom'); });
+    };
+
+    document.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('.uk-lightbox-items>li>img');
+      if (!img) return;
+      var h = document.querySelector('.uk-lightbox .cx-zhint');
+      if (h) h.remove();
+      if (img.classList.contains('cx-zoom')) { img.classList.remove('cx-zoom'); return; }
+      soltar();
+      var r = img.cxR = img.getBoundingClientRect();
+      img.style.transformOrigin = ((e.clientX - r.left) / r.width * 100) + '% ' + ((e.clientY - r.top) / r.height * 100) + '%';
+      img.classList.add('cx-zoom');
+      try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'zoom_foto' }); } catch (x) {}
+    }, true);
+
+    // Con zoom: el dedo/mouse recorre la foto en vez de pasar a la siguiente
+    var frenar = function (e) {
+      var z = zoomed();
+      if (z && e.target.closest && e.target.closest('.uk-lightbox')) e.stopPropagation();
+    };
+    ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) { document.addEventListener(ev, frenar, true); });
+    document.addEventListener('pointermove', function (e) {
+      var z = zoomed();
+      if (z && e.target.closest && e.target.closest('.uk-lightbox')) { e.stopPropagation(); mover(z, e.clientX, e.clientY); }
+    }, true);
+    document.addEventListener('touchmove', function (e) {
+      var z = zoomed();
+      if (z && e.touches.length === 1 && e.target.closest && e.target.closest('.uk-lightbox')) {
+        e.stopPropagation(); e.preventDefault(); mover(z, e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { capture: true, passive: false });
+
+    // Al cambiar de foto o cerrar, se saca el zoom; al abrir, una pista que se va sola
+    document.addEventListener('itemshow', soltar, true);
+    document.addEventListener('hidden', soltar, true);
+    document.addEventListener('shown', function (e) {
+      var lb = e.target && e.target.classList && e.target.classList.contains('uk-lightbox') ? e.target : null;
+      if (!lb || lb.querySelector('.cx-zhint')) return;
+      var h = document.createElement('div');
+      h.className = 'cx-zhint';
+      h.textContent = (matchMedia('(hover:hover)').matches ? 'Hacé clic' : 'Tocá') + ' la foto para ampliarla';
+      lb.appendChild(h);
+      setTimeout(function () { if (h.parentNode) h.remove(); }, 3500);
+    }, true);
   }
 
   // Carrito: debajo de "¿Tenés un descuento?" aclara que el 10% por transferencia no necesita cupón
