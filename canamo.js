@@ -47,6 +47,7 @@
   if (!form || typeof stock === 'undefined') return; // no es una pagina de producto
 
   try { datosParaGoogle(); } catch (e) {}
+  try { envioDirecto(form); } catch (e) {}
 
   /* ------------------------------------------------------------------ */
   /* Estilos                                                            */
@@ -1315,6 +1316,164 @@
       box.querySelector('.cn-precio').innerHTML = f(p.precio) + (p.precio_anterior > p.precio ? '<s>' + f(p.precio_anterior) + '</s>' : '');
       box.querySelector('.cn-trf').textContent = f(p.precio * 0.9) + ' con transferencia (10 % OFF)';
     }).catch(function () {});
+  }
+
+  // Producto: las opciones de la calculadora de envío se pueden elegir y aparece "Iniciar compra",
+  // que agrega al carrito, guarda el CP y el envío elegido y lleva directo al checkout.
+  // (Clarity 4/12: clientes tocaban las opciones creyendo que eran botones)
+  function envioDirecto(form) {
+    var caja = document.getElementById('shipment_cost-form');
+    var $ = window.jQuery;
+    if (!caja || !$ || typeof csrf_token === 'undefined') return;
+    var zona = caja.parentElement;
+    var resultados = zona.querySelector('.product-vip__shipping-results');
+    if (!resultados || zona.classList.contains('cx-env-ok')) return;
+    zona.classList.add('cx-env-ok');
+
+    var st = document.createElement('style');
+    st.textContent = '.product-vip_shipment-result-list-item{cursor:pointer;position:relative;transition:background .15s,box-shadow .15s}' +
+      '.product-vip_shipment-result-list-item:hover{background:#faf7f2}' +
+      '.product-vip_shipment-result-list-item .product-vip__shipment-result-item-info-wrapper{padding-right:34px}' +
+      '.cx-env-on{background:#f6f1ea!important;box-shadow:inset 0 0 0 2px #111;border-radius:8px}' +
+      '.cx-env-on:after{content:"✓";position:absolute;right:12px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}' +
+      '.cx-env-tip{margin:10px 0 2px;font-size:13px;font-weight:600;color:#5a3a1a}' +
+      '.cx-env{margin:14px 0 6px}' +
+      '.cx-env-b{width:100%;border:0;border-radius:999px;padding:15px 18px;font-weight:700;font-size:15px;line-height:1.3;cursor:pointer}' +
+      '.cx-env-b[disabled]{opacity:.7;cursor:wait}' +
+      '.cx-env-m{margin:8px 0 0;font-size:13px;color:#b00020;text-align:center}' +
+      '.cx-env-falta{outline:2px solid #b00020;outline-offset:4px;border-radius:8px}';
+    document.head.appendChild(st);
+
+    var tip = document.createElement('p');
+    tip.className = 'cx-env-tip';
+    tip.textContent = '👉 Tocá el envío que prefieras y después "Iniciar compra"';
+    tip.style.display = 'none';
+    resultados.insertAdjacentElement('beforebegin', tip);
+    var bar = document.createElement('div');
+    bar.className = 'cx-env';
+    bar.style.display = 'none';
+    bar.innerHTML = '<button type="button" class="cx-env-b background--primary contrast_text--primary"></button><p class="cx-env-m"></p>';
+    resultados.insertAdjacentElement('afterend', bar);
+    var btn = bar.querySelector('button'), msg = bar.querySelector('.cx-env-m');
+
+    // La tienda deja preseleccionado el primer talle: exigimos que la persona toque el suyo
+    var attrs = document.getElementById('product-vip__attributes');
+    var talleOk = !attrs || !attrs.querySelector('.product-vip__attribute-item');
+    if (attrs) attrs.addEventListener('click', function (e) {
+      if (e.target.closest('.product-vip__attribute-item')) { talleOk = true; msg.textContent = ''; attrs.classList.remove('cx-env-falta'); }
+    });
+
+    var num = function (s) {
+      if (/gratis/i.test(s)) return 0;
+      var m = String(s).replace(/\./g, '').replace(',', '.').match(/\d+(\.\d+)?/);
+      return m ? parseFloat(m[0]) : NaN;
+    };
+    var elegido = null;
+    var leer = function (li) {
+      var q = function (c) { var e = li.querySelector(c); return e ? e.textContent.trim() : ''; };
+      var img = li.querySelector('img');
+      return {
+        t: q('.product-vip__shipment-result-item-info-title'),
+        p: q('.product-vip__shipment-result-item-info-price-wrapper') || q('.product-vip__shipment-result-item-info-price'),
+        d: q('.product-vip__shipment-result-item-info-description'),
+        img: img ? img.src.split('/').pop() : ''
+      };
+    };
+    var texto = function () {
+      var pr = num(elegido.p);
+      btn.textContent = 'Iniciar compra · ' + elegido.t + (pr === 0 ? ' (gratis)' : isNaN(pr) ? '' : ' ' + elegido.p.split(' ')[0]);
+    };
+
+    // Cada vez que se calcula de nuevo, se reinicia la elección
+    new MutationObserver(function () {
+      var hay = !!resultados.querySelector('.product-vip_shipment-result-list-item');
+      tip.style.display = hay ? '' : 'none';
+      if (!resultados.querySelector('.cx-env-on')) { elegido = null; bar.style.display = 'none'; msg.textContent = ''; }
+    }).observe(resultados, { childList: true, subtree: true });
+
+    resultados.addEventListener('click', function (e) {
+      if (e.target.closest('a')) return; // "Ver todas las sucursales"
+      var li = e.target.closest('.product-vip_shipment-result-list-item');
+      if (!li) return;
+      resultados.querySelectorAll('.cx-env-on').forEach(function (x) { x.classList.remove('cx-env-on'); });
+      li.classList.add('cx-env-on');
+      elegido = leer(li);
+      msg.textContent = '';
+      texto();
+      bar.style.display = '';
+    });
+
+    var fallar = function (t) {
+      msg.textContent = t;
+      btn.disabled = false;
+      texto();
+    };
+    var post = function (url, data) {
+      return fetch(url, {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'X-CSRF-TOKEN': csrf_token, 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+        body: data || ''
+      });
+    };
+
+    btn.addEventListener('click', function () {
+      if (!elegido) return;
+      if (!talleOk) {
+        msg.textContent = 'Primero elegí tu talle 👆';
+        attrs.classList.add('cx-env-falta');
+        attrs.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      var cp = parseInt(document.getElementById('shipment_cost-cp').value, 10);
+      if (!(cp >= 1000 && cp <= 9421)) { fallar('Revisá el código postal.'); return; }
+      btn.disabled = true;
+      btn.textContent = 'Preparando tu compra…';
+      msg.textContent = '';
+      try {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'envio_directo', envio_elegido: elegido.t + (elegido.d ? ' - ' + elegido.d.slice(0, 60) : ''), precio_envio: num(elegido.p) });
+      } catch (e) {}
+
+      // 1) Agregar al carrito con el formulario de la tienda (mantiene sus eventos de medición)
+      var listo = false;
+      var alTerminar = function (ev, xhr, settings) {
+        if (!settings || !/v4\/cart\/add/.test(settings.url)) return;
+        $(document).off('ajaxComplete', alTerminar);
+        listo = true;
+        var r = xhr.responseJSON;
+        if (!r || xhr.status >= 400) { fallar('No pudimos agregarlo al carrito. Probá con el botón "Agregar al carrito".'); return; }
+        // 2) Guardar el CP en el carrito y buscar la misma opción de envío
+        fetch('/v4/cart/shipment-methods?zip_code=' + cp, { credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': csrf_token, 'X-Requested-With': 'XMLHttpRequest' } })
+          .then(function (x) { return x.json(); })
+          .then(function (j) {
+            var lista = (j && j.data && j.data.envio && j.data.envio.envios_disponibles) || [];
+            // Misma opción = mismo nombre y logo; entre sucursales gana la que más coincide en nombre y dirección.
+            // El precio solo desempata: si ya había otros productos en el carrito, el envío sale distinto.
+            var pr = num(elegido.p), idx = -1, mejor = -1, dif = Infinity;
+            var limpio = function (x) { return String(x || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
+            var dElegido = limpio(elegido.d);
+            lista.forEach(function (o, i) {
+              var icono = String(o.icono || '').split('/').pop();
+              if (o.nombre !== elegido.t) return;
+              if (icono && elegido.img && icono !== elegido.img) return;
+              var pts = 0, d = Math.abs(Number(o.precio) - pr) || 0;
+              (o.descripcion || []).forEach(function (parte) { parte = limpio(parte); if (parte && dElegido.indexOf(parte) > -1) pts += parte.length; });
+              if (pts > mejor || (pts === mejor && d < dif)) { mejor = pts; dif = d; idx = i; }
+            });
+            if (idx < 0) { fallar('Ya está en tu carrito: elegí ahí el envío y tocá "Iniciar compra".'); return; }
+            // 3) Guardar la opción elegida e ir al checkout
+            return post('/v4/cart/change-shipment-option', 'shipment_option=' + idx).then(function () {
+              var b = document.getElementById('start_checkout-btn');
+              if (b) { b.click(); return; }
+              return post('/v4/cart/start-checkout').then(function () { location.href = '/checkout'; });
+            });
+          })
+          .catch(function () { fallar('Ya está en tu carrito: elegí ahí el envío y tocá "Iniciar compra".'); });
+      };
+      $(document).on('ajaxComplete', alTerminar);
+      $(form).trigger('submit');
+      setTimeout(function () { if (!listo) { $(document).off('ajaxComplete', alTerminar); fallar('Tardó demasiado. Probá de nuevo.'); } }, 20000);
+    });
   }
 
   function medirCompra() {
