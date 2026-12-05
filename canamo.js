@@ -43,6 +43,7 @@
   try { enDatos(); } catch (e) {}
   try { numerosHome(); } catch (e) {}
   try { novedadHome(); } catch (e) {}
+  try { avisoTransferencia(); } catch (e) {}
   var form = document.getElementById('add_to_cart-form');
   if (!form || typeof stock === 'undefined') return; // no es una pagina de producto
 
@@ -1316,6 +1317,23 @@
       box.querySelector('.cn-precio').innerHTML = f(p.precio) + (p.precio_anterior > p.precio ? '<s>' + f(p.precio_anterior) + '</s>' : '');
       box.querySelector('.cn-trf').textContent = f(p.precio * 0.9) + ' con transferencia (10 % OFF)';
     }).catch(function () {});
+  }
+
+  // Carrito: debajo de "¿Tenés un descuento?" aclara que el 10% por transferencia no necesita cupón
+  // (Clarity 4/12: clientes tocaban "¿Tenés un descuento?" buscando el 10% OFF)
+  function avisoTransferencia() {
+    var poner = function () {
+      var f = document.getElementById('add_coupon-form');
+      if (!f || f.querySelector('.cx-tr')) return;
+      var p = document.createElement('p');
+      p.className = 'cx-tr';
+      p.style.cssText = 'margin:6px 0 0;font-size:12.5px;line-height:1.35;color:#2e7d32;font-weight:600';
+      p.textContent = '💸 El 10% OFF por transferencia se aplica solo al elegir el pago: no necesitás cupón.';
+      var t = f.querySelector('.cart-sidenav__detail-title');
+      if (t) t.insertAdjacentElement('afterend', p); else f.appendChild(p);
+    };
+    poner();
+    new MutationObserver(poner).observe(document.body, { childList: true, subtree: true });
   }
 
   // Producto: las opciones de la calculadora de envío se pueden elegir y aparece "Iniciar compra",
