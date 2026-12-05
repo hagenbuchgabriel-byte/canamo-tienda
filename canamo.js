@@ -1338,7 +1338,7 @@
       '.product-vip__images-grid-full-image-lightbox:after{content:"🔍 Ampliar";position:absolute;right:10px;bottom:10px;background:rgba(255,255,255,.9);color:#111;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;box-shadow:0 1px 4px #0003;pointer-events:none}';
     document.head.appendChild(st);
 
-    var img = null, w = 0, h = 0, tx = 0, ty = 0, arr = null, movio = false;
+    var img = null, w = 0, h = 0, cx = 0, cy = 0, tx = 0, ty = 0, arr = null, movio = false;
     var pista = function (t) {
       var lb = document.querySelector('.uk-lightbox.uk-open');
       if (!lb) return;
@@ -1352,10 +1352,14 @@
       setTimeout(function () { if (x.parentNode) x.remove(); }, 2500);
     };
     var pintar = function () {
-      // no deja que la foto se salga: el borde ampliado nunca entra en pantalla
-      var mx = w * (Z - 1) / 2, my = h * (Z - 1) / 2;
-      tx = Math.max(-mx, Math.min(mx, tx));
-      ty = Math.max(-my, Math.min(my, ty));
+      // frena en el borde: la foto ampliada siempre llena la pantalla (si es más chica, queda centrada)
+      var lim = function (v, c, tam, pant) {
+        var g = tam * Z / 2;
+        if (g * 2 <= pant) return pant / 2 - c;
+        return Math.max(pant - c - g, Math.min(g - c, v));
+      };
+      tx = lim(tx, cx, w, window.innerWidth);
+      ty = lim(ty, cy, h, window.innerHeight);
       img.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + Z + ')';
     };
     var soltar = function () {
@@ -1366,7 +1370,7 @@
     var acercar = function (el, x, y) {
       soltar();
       var r = el.getBoundingClientRect();
-      img = el; w = r.width; h = r.height;
+      img = el; w = r.width; h = r.height; cx = r.left + w / 2; cy = r.top + h / 2;
       // el punto tocado queda bajo el dedo
       tx = -(x - (r.left + w / 2)) * (Z - 1);
       ty = -(y - (r.top + h / 2)) * (Z - 1);
