@@ -877,15 +877,20 @@
             [I + '7e695e26b1efffab5f339230b93ac2c1488cb3962cb19cd254ac658833f8e29410140.jpg', 'Milan con jean y sweater']] },
           { tras: /para el trabajo/i, imgs: [[I + 'f38a9fd2e2d99fbe0dd654c0443ba1c04148f1cf5adb97ddd492017d391b6d9210140.png', 'Tison Negro, look prolijo'],
             [I + '3eaa56d4efc50280aff3939353cebaa0fd5bd0e3cc90371899a16556e77a216010140.jpg', 'Milan con campera'],
-            [I + 'a5b541b094dcf35c496561879615e8e8ecd15714ba55d90a53588ceeab357eb910140.jpg', 'Tison Roble con jean y campera']] },
+            [I + 'e67e2370b3b7ec1445ebab5c505a35691ca7b2f1ac633cff6103cd3db05f959c10140.jpg', 'Tison Roble con pantalón gris']] },
           { tras: /fin de semana/i, imgs: [[I + '3ec355ea81c9de5a305786e54e3bfee7b0b225d76075d84b85bdfe48e6df7a7110140.jpg', 'Con bermuda'],
             [I + 'ff27009ad8486e7bf619d99856e86895cd58c7b679dcfc5804415df96a1a68e010140.jpg', 'Look de verano'],
             [I + 'a599107eef7e9b64e1aef5fa9406283a3488af4ae50e51da19b61198f6b571d310140.jpg', 'Tison Tostado en la calle']] },
           { tras: /total black/i, imgs: [[I + '71ea4473d921bdd6511f74afda89851e1fd89ce461e55dccded641de2c77cd9410140.jpg', 'Tison Negro'],
             [I + 'a67e030902393dd6ffe6518c2980f40c2be8450b8ee900f80196c49eb3b8c0ac10140.jpg', 'Milan Negro'],
-            [I + '30140df42f54d390b609b5d21b540fc94af2ead48eb112e84020dd1e4a4d3d4510140.png', 'Detalle del Tison Negro']] }
+            [I + '30140df42f54d390b609b5d21b540fc94af2ead48eb112e84020dd1e4a4d3d4510140.png', 'Detalle del Tison Negro']] },
+          { tras: /borcegos marrones/i, imgs: [[I + 'a5b541b094dcf35c496561879615e8e8ecd15714ba55d90a53588ceeab357eb910140.jpg', 'Tison Roble con jean y campera'],
+            [I + '2c7338b9ca724c3ec766f7c087cfe0877d0688abb0e1d7e80fec4a78a54371fd10140.jpg', 'Tison Roble con cargo'],
+            [I + 'e693ff7d4028abc511b62862d14a362f609bdfc9cdabbd7de606d4b9582b2a0810140.jpg', 'Tison Roble en la calle']] }
         ],
         botones: [['/borcegos', 'Ver todos los borcegos'], ['/guia-de-talles', 'Guía de talles']],
+        seo: ['Cómo combinar borcegos de hombre: con jean, bermuda y traje | Canamo',
+          'Outfits con borcegos de hombre para cada ocasión: con jean, bermuda y medias blancas, pantalón de vestir, traje y total black. Con fotos reales y consejos.'],
         titulo: 'Cómo combinar borcegos de hombre: looks para cada ocasión'
       },
       'como-cuidar-tus-borcegos-limpieza-secado-y-trucos-para-que-duren-mas': {
@@ -940,6 +945,14 @@
     var st = document.createElement('style');
     st.textContent = css;
     document.head.appendChild(st);
+
+    // Titulo y descripcion para Google (sin cambiar el titulo de la nota, que define la direccion)
+    if (nota.seo) {
+      document.title = nota.seo[0];
+      var mdn = document.querySelector('meta[name="description"]');
+      if (!mdn) { mdn = document.createElement('meta'); mdn.name = 'description'; document.head.appendChild(mdn); }
+      mdn.content = nota.seo[1];
+    }
 
     var despuesDe = function (re) {
       var h = [].filter.call(c.querySelectorAll('h2'), function (x) { return re.test(x.textContent); })[0];
