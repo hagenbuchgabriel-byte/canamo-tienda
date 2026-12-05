@@ -831,7 +831,7 @@
         productos: { tras: /nuestros borcegos/i, lista: BORCEGOS },
         fotos: [
           { tras: /qué color/i, imgs: [[I + 'f38a9fd2e2d99fbe0dd654c0443ba1c04148f1cf5adb97ddd492017d391b6d9210140.png', 'Tison Negro: total black'],
-            [I + '21ca0fbb6d08f77977419e375721c3d39f529e13702d0126994f5ed17a72b2f510140.jpg', 'Tison Roble'],
+            [I + 'db07edb1f2946f9289c2b7a8eeb240c7debb6a9e442449ea6b1dd4a6b169c6a010140.jpg', 'Tison Roble'],
             [I + '2335cbfebb0a3137bed493a1f7c2f7af12dbb2b0720410e20f5e0a2cd727b58a10140.jpg', 'Tison Camel']] },
           { tras: /cómo combinarlos/i, imgs: [[I + 'c9239521d47d1b6818fedbab70889a8c73859b85911347affc0364531296e90b10140.jpg', 'Con jean'],
             [I + '3ec355ea81c9de5a305786e54e3bfee7b0b225d76075d84b85bdfe48e6df7a7110140.jpg', 'Con bermuda'],
@@ -858,11 +858,11 @@
         fecha: '2026-11-24',
         productos: { tras: /nuestros borcegos marrones/i, lista: ['/borcegos/borcego-tison-roble', '/borcegos/borcego-tison-tostado', '/borcegos/borcego-tison-camel-edicion-limitada'] },
         fotos: [
-          { tras: /cuál te conviene/i, imgs: [[I + '21ca0fbb6d08f77977419e375721c3d39f529e13702d0126994f5ed17a72b2f510140.jpg', 'Tison Roble'],
+          { tras: /cuál te conviene/i, imgs: [[I + 'db07edb1f2946f9289c2b7a8eeb240c7debb6a9e442449ea6b1dd4a6b169c6a010140.jpg', 'Tison Roble'],
             [I + 'a599107eef7e9b64e1aef5fa9406283a3488af4ae50e51da19b61198f6b571d310140.jpg', 'Tison Tostado'],
             [I + '2335cbfebb0a3137bed493a1f7c2f7af12dbb2b0720410e20f5e0a2cd727b58a10140.jpg', 'Tison Camel']] },
           { tras: /cómo combinar/i, imgs: [[I + 'c9239521d47d1b6818fedbab70889a8c73859b85911347affc0364531296e90b10140.jpg', 'Camel con jean'],
-            [I + '3de47e72bcfa5d59f240db09cae3e7e0090e8de14292789e5bb86baa6177f97710140.jpg', 'Roble en la ciudad'],
+            [I + 'a5b541b094dcf35c496561879615e8e8ecd15714ba55d90a53588ceeab357eb910140.jpg', 'Roble con jean y campera'],
             [I + 'ff27009ad8486e7bf619d99856e86895cd58c7b679dcfc5804415df96a1a68e010140.jpg', 'Tostado, look de verano']] }
         ],
         botones: [['/borcegos', 'Ver todos los borcegos'], ['/guia-de-talles', 'Guía de talles']],
@@ -877,7 +877,7 @@
             [I + '7e695e26b1efffab5f339230b93ac2c1488cb3962cb19cd254ac658833f8e29410140.jpg', 'Milan con jean y sweater']] },
           { tras: /para el trabajo/i, imgs: [[I + 'f38a9fd2e2d99fbe0dd654c0443ba1c04148f1cf5adb97ddd492017d391b6d9210140.png', 'Tison Negro, look prolijo'],
             [I + '3eaa56d4efc50280aff3939353cebaa0fd5bd0e3cc90371899a16556e77a216010140.jpg', 'Milan con campera'],
-            [I + '21ca0fbb6d08f77977419e375721c3d39f529e13702d0126994f5ed17a72b2f510140.jpg', 'Tison Roble con saco']] },
+            [I + 'a5b541b094dcf35c496561879615e8e8ecd15714ba55d90a53588ceeab357eb910140.jpg', 'Tison Roble con jean y campera']] },
           { tras: /fin de semana/i, imgs: [[I + '3ec355ea81c9de5a305786e54e3bfee7b0b225d76075d84b85bdfe48e6df7a7110140.jpg', 'Con bermuda'],
             [I + 'ff27009ad8486e7bf619d99856e86895cd58c7b679dcfc5804415df96a1a68e010140.jpg', 'Look de verano'],
             [I + 'a599107eef7e9b64e1aef5fa9406283a3488af4ae50e51da19b61198f6b571d310140.jpg', 'Tison Tostado en la calle']] },
@@ -894,7 +894,7 @@
         fotos: [
           { tras: /limpieza de todos/i, imgs: [[I + '97ce4d607636e1fffb2d80f997a6018809ce42c703c232c7fe1a848029d5952510140.png', 'Tison Negro'],
             [I + 'b81c6ce20d320f0b31496f1bd5236e45896f684e1d11f9878767488348bd468210140.jpg', 'Milan Negro con cierre'],
-            [I + '9c94f8fdaf7b7263ee5d299f8414ad64c18e87380991467354d6d448cb21762310140.jpg', 'Tison Roble']] },
+            [I + '05e90e86eb36f90bbc1fe75e3629c91fdf8a49a2563c2716c330be7145b36c4a10140.jpg', 'Tison Roble']] },
           { tras: /suela y los cordones/i, imgs: [[I + 'e9e1503962092b7b95fc0b2aefb50fc39412874f7fe24b8c843ceb2201862a3010140.jpg', 'Tison Tostado'],
             [I + '65e6db848984bc1499212fd50bcb27bc249ccc9909b7ce4d965df1e54e56b21610140.jpg', 'Tison Camel'],
             [I + 'e93b696360d6e240ad5ca841f3fb830ba4050ad085d97171151903a33f6f16d810140.jpg', 'Milan: base tractor']] }
