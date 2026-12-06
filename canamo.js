@@ -465,7 +465,7 @@
     cat.faq.forEach(function (q) {
       h += '<h3 style="font-size:1rem;font-weight:600;margin:14px 0 4px">' + q[0] + '</h3><p style="margin:0">' + q[1] + '</p>';
     });
-    s.innerHTML = h;
+    s.innerHTML = '<style>.cx-cat a{text-decoration:underline;text-underline-offset:2px}.cx-cat ul{list-style:disc}</style>' + h;
     feed.parentNode.insertBefore(s, feed.nextSibling);
     // Titulo y descripcion para Google (la direccion de la categoria no cambia)
     if (cat.seo) {
