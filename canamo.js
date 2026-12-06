@@ -25,6 +25,15 @@
   var MOVIDOS = { '/borcegos/borcego-moto': '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada' };
   var nuevaUrl = MOVIDOS[location.pathname.replace(/\/$/, '')];
   if (nuevaUrl) { location.replace(nuevaUrl + location.search + location.hash); return; }
+  // Modo oscuro del celular: la pagina es solo clara, asi el navegador no la oscurece por su cuenta
+  // (si la oscurece, los cuadrados negros quedan con letra oscura y no se lee)
+  try {
+    if (!document.querySelector('meta[name="color-scheme"]')) {
+      var mcs = document.createElement('meta'); mcs.name = 'color-scheme'; mcs.content = 'only light';
+      document.head.appendChild(mcs);
+    }
+    document.documentElement.style.colorScheme = 'only light';
+  } catch (e) {}
   // Se ejecuta cuando la pagina termino de cargar (el archivo se pide de forma asincronica)
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', canamo);
@@ -409,11 +418,25 @@
   var CAMBIO = ['¿Puedo cambiarlos?', 'Sí, tenés hasta 10 días desde que recibís la compra.'];
   return {
     '/borcegos': {
-      titulo: 'Borcegos de hombre hechos a mano',
-      texto: 'En Canamo fabricamos borcegos de hombre en nuestro taller de Buenos Aires. El Borcego Tison viene en negro, roble, tostado y camel, y el Borcego Milan tiene cierre para ponértelo y sacártelo más rápido. Son resistentes, cómodos y con diseño urbano para usar todos los días. Talles del 35 al 46.',
-      faq: [ENVIO, RETIRO,
-        ['¿Qué talle pido?', 'El Tison tiene horma normal-amplia: pedí tu talle de siempre. En cada producto vas a ver la solapa "Tipo de horma".'],
-        CAMBIO]
+      // Palabras que buscamos (5/12): "borcegos de hombre", "borcegos para hombre", "borcego hombre", "borcegos"
+      seo: ['Borcegos de hombre hechos a mano | Fábrica en Mataderos | Canamo',
+        'Borcegos para hombre directo de fábrica: Tison, Milan con cierre y MOTO, de cuero sintético. Talles 35 al 46, envíos a todo el país y cambios en 10 días.'],
+      titulo: 'Borcegos de hombre hechos a mano en Mataderos',
+      texto: 'Los <strong>borcegos de hombre</strong> de Canamo se fabrican a mano en nuestro taller de Mataderos (CABA), de cuero sintético y con horma normal-amplia, en talles del 35 al 46 según el modelo. Los vendemos directo de fábrica, con envíos a todo el país y 10 días para cambiarlos.</p>' +
+        '<ul style="margin:0 0 16px;padding-left:20px">' +
+        '<li><strong>Borcego Tison:</strong> el clásico borcego para hombre de cordones, en <a href="/borcegos/borcego-tison-negro">negro</a>, <a href="/borcegos/borcego-tison-roble">roble</a>, <a href="/borcegos/borcego-tison-tostado">tostado</a> y <a href="/borcegos/borcego-tison-camel-edicion-limitada">camel (edición limitada)</a>.</li>' +
+        '<li><strong><a href="/borcegos/borcego-negro-milan-con-cierre">Borcego Negro Milan</a>:</strong> con cierre, para ponértelo y sacártelo en un segundo.</li>' +
+        '<li><strong><a href="/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada">Borcego Negro MOTO</a>:</strong> con refuerzo en la puntera para pasar los cambios y protecciones en los tobillos. Talles 39 al 46.</li>' +
+        '</ul>' +
+        '<p style="margin:0 0 20px">¿Dudás cuál elegir? Leé <a href="/blog/borcegos-de-hombre-como-elegir-el-tuyo-modelos-colores-y-talles">Borcegos de hombre: cómo elegir el tuyo</a>, ' +
+        '<a href="/blog/borcegos-negros-de-hombre-tison-o-milan-cual-elegir-y-como-usarlos">borcegos negros</a>, ' +
+        '<a href="/blog/borcegos-marrones-y-camel-para-hombre-roble-tostado-o-camel-cual-elegir">borcegos marrones</a> y ' +
+        '<a href="/blog/como-combinar-borcegos-de-hombre-looks-para-cada-ocasion">cómo combinar borcegos de hombre</a>.',
+      faq: [
+        ['¿Qué borcego de hombre elijo?', 'Si vas a tener uno solo, el Tison Negro: va con todo. Para un look más relajado, el Roble, el Tostado o el Camel. Si querés practicidad, el Milan con cierre, y si andás en moto, el Borcego MOTO.'],
+        ['¿Qué talle pido?', 'Todos nuestros borcegos tienen horma normal-amplia: pedí el talle que usás siempre y, si dudás entre dos, elegí el más chico. Las medidas en cm están en la <a href="/guia-de-talles">Guía de talles</a>.'],
+        ['¿De qué material son?', 'De cuero sintético: resistente y fácil de limpiar con un paño húmedo.'],
+        ENVIO, RETIRO, CAMBIO]
     },
     '/zapatos': {
       titulo: 'Zapatos de hombre hechos a mano',
@@ -444,6 +467,22 @@
     });
     s.innerHTML = h;
     feed.parentNode.insertBefore(s, feed.nextSibling);
+    // Titulo y descripcion para Google (la direccion de la categoria no cambia)
+    if (cat.seo) {
+      document.title = cat.seo[0];
+      var md = document.querySelector('meta[name="description"]');
+      if (!md) { md = document.createElement('meta'); md.name = 'description'; document.head.appendChild(md); }
+      md.content = cat.seo[1];
+    }
+    // Preguntas frecuentes como datos para Google y las IA
+    var ld = document.createElement('script');
+    ld.type = 'application/ld+json';
+    ld.className = 'cx-cat-faq';
+    ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage',
+      mainEntity: cat.faq.map(function (q) {
+        return { '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1].replace(/<[^>]+>/g, '') } };
+      }) });
+    document.head.appendChild(ld);
   }
 
   /* ------------------------------------------------------------------ */
@@ -838,6 +877,8 @@
             [I + '3eaa56d4efc50280aff3939353cebaa0fd5bd0e3cc90371899a16556e77a216010140.jpg', 'Look urbano']] }
         ],
         botones: [['/borcegos', 'Ver todos los borcegos'], ['/guia-de-talles', 'Guía de talles']],
+        seo: ['Borcegos de hombre: cómo elegir el tuyo (modelo, color y talle) | Canamo',
+          'Guía para elegir borcegos de hombre: Tison, Milan con cierre o MOTO, qué color va con todo y qué talle pedir. Hechos a mano en Mataderos, de cuero sintético.'],
         titulo: 'Borcegos de hombre: cómo elegir el tuyo'
       },
       'borcegos-negros-de-hombre-tison-o-milan-cual-elegir-y-como-usarlos': {
