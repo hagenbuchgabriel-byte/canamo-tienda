@@ -50,6 +50,7 @@
   try { notaBlog(); } catch (e) {}
   try { opiniones(); } catch (e) {}
   try { enDatos(); } catch (e) {}
+  try { fabrica(); } catch (e) {}
   try { numerosHome(); } catch (e) {}
   try { novedadHome(); } catch (e) {}
   try { avisoTransferencia(); } catch (e) {}
@@ -781,7 +782,7 @@
 
     var btns = document.createElement('div');
     btns.className = 'nh-btns';
-    btns.innerHTML = '<a href="/borcegos">Ver borcegos</a><a href="/zapatos">Ver zapatos</a><a href="/zapatillas">Ver zapatillas</a><a href="/canamo-en-datos">Canamo en datos</a>' +
+    btns.innerHTML = '<a href="/borcegos">Ver borcegos</a><a href="/zapatos">Ver zapatos</a><a href="/fabrica-de-calzado-en-mataderos">Nuestra fábrica</a><a href="/canamo-en-datos">Canamo en datos</a>' +
       '<a class="nh-wa" href="https://wa.me/541178404747?text=Hola!%20Quiero%20visitar%20el%20local" target="_blank" rel="noopener">Escribinos por WhatsApp</a>';
     c.appendChild(btns);
 
@@ -1180,6 +1181,94 @@
   /* (Editar paginas). Listas "Dato: valor" -> tablas; preguntas (h3+p)  */
   /* -> FAQ; datos para Google: AboutPage + FAQPage.                     */
   /* ------------------------------------------------------------------ */
+  /* Fabrica de calzado en Mataderos (/fabrica-de-calzado-en-mataderos): el texto se carga en Empretienda.
+     Aca: titulo para Google, fotos reales del taller (subidas a este repositorio), botones y datos (FAQ y pasos). */
+  function fabrica() {
+    if (location.pathname.replace(/\/$/, '') !== '/fabrica-de-calzado-en-mataderos') return;
+    var c = document.querySelector('.page__content');
+    if (!c || c.classList.contains('fb')) return;
+    c.classList.add('fb');
+    var URL_P = 'https://www.canamo.com.ar/fabrica-de-calzado-en-mataderos';
+    var F = 'https://hagenbuchgabriel-byte.github.io/canamo-tienda/';
+
+    document.title = 'Fábrica de calzado en Mataderos: así hacemos nuestros borcegos | Canamo';
+    var md = document.querySelector('meta[name="description"]');
+    if (!md) { md = document.createElement('meta'); md.name = 'description'; document.head.appendChild(md); }
+    md.content = 'Canamo es una fábrica de calzado en Mataderos (CABA) desde 2020: 4 personas, unos 200 pares por mes hechos a mano. Mirá cómo hacemos un borcego, paso a paso.';
+
+    var css = '.fb{max-width:900px;margin:0 auto;font-size:16px;line-height:1.7;color:#222}' +
+      '.fb>p:first-child{font-size:18px;background:#f6f1ea;border-left:4px solid #8a5a2b;border-radius:10px;padding:16px 18px}' +
+      '.fb h2{font-size:24px;margin:40px 0 14px;text-transform:none;letter-spacing:0}' +
+      '.fb h2:after{content:"";display:block;width:56px;height:4px;background:#8a5a2b;border-radius:2px;margin-top:10px}' +
+      '.fb h3{font-size:17px;margin:22px 0 6px;text-transform:none;color:#5a3a1a}' +
+      '.fb a{text-decoration:underline;text-underline-offset:2px}' +
+      '.fb figure{margin:16px 0 22px}.fb figure img{width:100%;max-height:520px;object-fit:cover;border-radius:14px;display:block}' +
+      '.fb figcaption{font-size:13px;color:#666;margin-top:6px;text-align:center}' +
+      '.fb .fb-btns{display:flex;flex-wrap:wrap;gap:10px;margin:30px 0 10px}' +
+      '.fb .fb-btns a{flex:1 1 160px;text-align:center;background:#111;color:#fff!important;-webkit-text-fill-color:#fff;border-radius:999px;padding:13px 16px;font-weight:600;text-decoration:none}' +
+      '.fb .fb-btns a.fb-wa{background:#25d366}';
+    var st = document.createElement('style');
+    st.textContent = css;
+    document.head.appendChild(st);
+
+    // Fotos reales: [texto del titulo despues del cual va, archivo, texto alternativo]
+    var FOTOS = [
+      [null, 'fabrica-canamo-taller-mataderos.jpg', 'Taller de la fábrica de calzado Canamo en Mataderos'],
+      [/aparado/i, 'fabrica-canamo-piezas-cortadas-y-aparadas.jpg', 'Piezas de borcego cortadas y aparadas en la fábrica Canamo'],
+      [/horma y armado/i, 'fabrica-de-calzado-canamo-mataderos-armado.jpg', 'Armado de borcegos sobre la horma en la fábrica Canamo'],
+      [/limpieza y empaque/i, 'fabrica-canamo-pares-en-caja-listos-para-enviar.jpg', 'Pares de borcegos Canamo en caja, listos para enviar'],
+      [/quiénes somos/i, 'fabrica-canamo-taller-trabajando.jpg', 'Trabajando en el taller de Canamo, Mataderos']
+    ];
+    FOTOS.forEach(function (f) {
+      var ref = c.firstElementChild;
+      if (f[0]) {
+        var h = [].filter.call(c.querySelectorAll('h2,h3'), function (x) { return f[0].test(x.textContent); })[0];
+        ref = h && h.nextElementSibling;
+      }
+      if (!ref) return;
+      var fig = document.createElement('figure');
+      fig.innerHTML = '<img src="' + F + f[1] + '" alt="' + f[2] + '" loading="lazy" width="900" height="1200"><figcaption>' + f[2] + '</figcaption>';
+      fig.querySelector('img').onerror = function () { fig.remove(); }; // si la foto todavia no esta subida, no se muestra nada
+      ref.insertAdjacentElement('afterend', fig);
+    });
+
+    // Pasos (h3 numerados) y preguntas frecuentes (h3 despues de "Preguntas frecuentes")
+    var pasos = [], faq = [], enFaq = false;
+    [].forEach.call(c.children, function (el) {
+      if (el.tagName === 'H2') enFaq = /preguntas frecuentes/i.test(el.textContent);
+      if (el.tagName !== 'H3') return;
+      var p = el.nextElementSibling, t = p && p.tagName === 'P' ? p.textContent.trim() : '';
+      if (!t) return;
+      if (enFaq) faq.push({ '@type': 'Question', name: el.textContent.trim(), acceptedAnswer: { '@type': 'Answer', text: t } });
+      else if (/^\d+\./.test(el.textContent.trim())) pasos.push({ '@type': 'HowToStep', name: el.textContent.trim().replace(/^\d+\.\s*/, ''), text: t });
+    });
+
+    var btns = document.createElement('div');
+    btns.className = 'fb-btns';
+    btns.innerHTML = '<a href="/borcegos">Ver borcegos</a><a href="/nuestra-historia">Nuestra historia</a><a href="/opiniones">Opiniones</a>' +
+      '<a class="fb-wa" href="https://wa.me/541178404747?text=Hola!%20Quiero%20visitar%20la%20f%C3%A1brica" target="_blank" rel="noopener">Coordiná tu visita</a>';
+    c.appendChild(btns);
+
+    if (document.querySelector('script.cx-fabrica')) return;
+    var grafo = [{
+      '@type': 'AboutPage', '@id': URL_P + '#pagina', url: URL_P, name: document.title, inLanguage: 'es-AR',
+      description: md.content,
+      about: { '@id': 'https://www.canamo.com.ar/#empresa' },
+      publisher: { '@id': 'https://www.canamo.com.ar/#empresa' }
+    }, {
+      '@type': 'ShoeStore', '@id': 'https://www.canamo.com.ar/#empresa', name: 'Canamo', url: 'https://www.canamo.com.ar/',
+      foundingDate: '2020', numberOfEmployees: { '@type': 'QuantitativeValue', value: 4 }, telephone: '+54 11 7840-4747',
+      address: { '@type': 'PostalAddress', streetAddress: 'Av. Larrazábal 1642', addressLocality: 'Mataderos', addressRegion: 'Ciudad Autónoma de Buenos Aires', postalCode: 'C1440CUV', addressCountry: 'AR' }
+    }];
+    if (pasos.length) grafo.push({ '@type': 'HowTo', '@id': URL_P + '#pasos', name: 'Cómo hacemos un borcego en la fábrica Canamo', step: pasos });
+    if (faq.length) grafo.push({ '@type': 'FAQPage', '@id': URL_P + '#faq', mainEntity: faq });
+    var s = document.createElement('script');
+    s.type = 'application/ld+json';
+    s.className = 'cx-fabrica';
+    s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': grafo });
+    document.head.appendChild(s);
+  }
+
   function enDatos() {
     if (location.pathname.replace(/\/$/, '') !== '/canamo-en-datos') return;
     var c = document.querySelector('.page__content');
@@ -1233,7 +1322,7 @@
 
     var btns = document.createElement('div');
     btns.className = 'cd-btns';
-    btns.innerHTML = '<a href="/guia-de-talles">Guía de talles</a><a href="/opiniones">Opiniones</a><a href="/nuestra-historia">Nuestra historia</a>' +
+    btns.innerHTML = '<a href="/guia-de-talles">Guía de talles</a><a href="/fabrica-de-calzado-en-mataderos">Nuestra fábrica</a><a href="/nuestra-historia">Nuestra historia</a>' +
       '<a class="cd-wa" href="https://wa.me/541178404747?text=Hola!%20Tengo%20una%20consulta" target="_blank" rel="noopener">Escribinos por WhatsApp</a>';
     c.appendChild(btns);
 
