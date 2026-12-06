@@ -1342,16 +1342,19 @@
       '.cx-nums.cx-on a,.cx-nums.cx-on div{opacity:1;transform:none}' +
       '.cx-nums>*:nth-child(2){transition-delay:.1s}.cx-nums>*:nth-child(3){transition-delay:.2s}.cx-nums>*:nth-child(4){transition-delay:.3s}' +
       '.cx-nums b{display:block;font-size:34px;line-height:1.1;color:#f3c98b;margin-bottom:6px;font-variant-numeric:tabular-nums}' +
+      // Texto blanco siempre, aunque el link ya se haya visitado (en el celular se veia oscuro)
+      '.cx-nums a:link,.cx-nums a:visited,.cx-nums span{color:#fff!important;-webkit-text-fill-color:#fff}' +
+      '.cx-nums span{display:block}.cx-nums b{-webkit-text-fill-color:#f3c98b}' +
       '.cx-nums a:hover{background:#222}' +
       '@media(max-width:700px){.cx-nums{grid-template-columns:repeat(2,1fr)}.cx-nums b{font-size:28px}}' +
       '@media(prefers-reduced-motion:reduce){.cx-nums a,.cx-nums div{opacity:1;transform:none;transition:none}}';
     document.head.appendChild(st);
     var box = document.createElement('div');
     box.className = 'cx-nums';
-    box.innerHTML = '<a href="/nuestra-historia"><b>40.000</b>clientes en todo el país</a>' +
-      '<a href="/opiniones"><b>4,8 ★</b>en Google</a>' +
-      '<a href="/nuestra-historia"><b>2020</b>fabricando en Mataderos</a>' +
-      '<a href="https://www.instagram.com/canamo.calzado/" target="_blank" rel="noopener"><b>73 mil</b>seguidores en Instagram</a>';
+    box.innerHTML = '<a href="/nuestra-historia"><b>40.000</b><span>clientes en todo el país</span></a>' +
+      '<a href="/opiniones"><b>4,8 ★</b><span>en Google</span></a>' +
+      '<a href="/nuestra-historia"><b>2020</b><span>fabricando en Mataderos</span></a>' +
+      '<a href="https://www.instagram.com/canamo.calzado/" target="_blank" rel="noopener"><b>73 mil</b><span>seguidores en Instagram</span></a>';
     ref.insertAdjacentElement('afterend', box);
     alVer(box, function () {
       box.classList.add('cx-on');
