@@ -44,6 +44,7 @@
   function canamo() {
   try { medirCompra(); } catch (e) {}
   try { textosCategoria(); } catch (e) {}
+  try { seoProducto(); } catch (e) {}
   try { datosEmpresa(); } catch (e) {}
   try { guiaTalles(); } catch (e) {}
   try { historia(); } catch (e) {}
@@ -453,6 +454,37 @@
     }
   };
   }
+  /* Titulo y descripcion para Google de productos que aparecen arriba pero no reciben clics
+     (Search Console 5/12). No cambia el nombre ni la direccion del producto. Piedras: sin afirmaciones de salud. */
+  function seoProducto() {
+    var A = '/accesorios/', ENV = ' Envíos a todo el país y cambios en 10 días.';
+    var SEO = {};
+    SEO[A + 'cinturon-negro-cuero-vacuno'] = ['Cinturón negro de cuero vacuno para hombre, 3,5 cm | Canamo',
+      'Cinto negro 100% cuero vacuno de 3,5 cm de ancho, con costura negra. Largos de 90 a 120 cm según tu talle de pantalón.' + ENV];
+    SEO[A + 'cinturon-marron-cuero-vacuno-chocolate-p4'] = ['Cinturón marrón de cuero vacuno, 4 cm, color chocolate | Canamo',
+      'Cinto marrón chocolate 100% cuero vacuno de 4 cm de ancho, ideal con zapatos de vestir. Largos de 90 a 120 cm.' + ENV];
+    SEO[A + 'pendulo-de-cuarzo-cristal'] = ['Péndulo de cuarzo cristal, piedra natural | Canamo',
+      'Péndulo de cuarzo cristal, piedra natural transparente. Ideal para tener cerca o para regalar.' + ENV];
+    SEO[A + 'pulsera-de-los-7-chakras'] = ['Pulsera de los 7 chakras con piedras naturales | Canamo',
+      'Pulsera 7 chakras de piedras naturales de colores, en medidas de 16, 18 y 20 cm. Cada pulsera es única. Para uso diario o para regalar.' + ENV];
+    SEO[A + 'collar-de-cuarzo-rojo'] = ['Collar de cuarzo rojo, piedra natural y su significado | Canamo',
+      'Collar de cuarzo rojo natural. Por tradición, el cuarzo rojo se asocia con la energía, el coraje y la acción. Para usar o para regalar.' + ENV];
+    SEO[A + 'pulsera-ojo-de-tigre-piedra-natural'] = ['Pulsera de ojo de tigre, piedra natural | Canamo',
+      'Pulsera de ojo de tigre natural, en tonos dorados y marrones, en medidas de 16, 18 y 20 cm. Cada pulsera es única. Para uso diario o para regalar.' + ENV];
+    SEO[A + 'collar-de-cuarzo-verde'] = ['Collar de cuarzo verde, piedra natural | Canamo',
+      'Collar de cuarzo verde natural, de un verde suave. Por tradición se asocia con la renovación y la estabilidad. Un detalle distinto para tu look.' + ENV];
+    SEO[A + 'collar-de-amatista'] = ['Collar de amatista, piedra natural violeta | Canamo',
+      'Collar de amatista natural, de color púrpura. Por tradición se asocia con la claridad y el equilibrio. Para usar o para regalar.' + ENV];
+    SEO[A + 'collar-de-citrino-piedra-del-sol'] = ['Collar de citrino, la piedra del sol, 60 cm | Canamo',
+      'Collar de cuarzo citrino 100% natural, de tono dorado brillante. Largo: 60 cm. Elegante y combinable, para uso diario o para regalar.' + ENV];
+    var s = SEO[location.pathname.replace(/\/$/, '').toLowerCase()];
+    if (!s) return;
+    document.title = s[0];
+    var md = document.querySelector('meta[name="description"]');
+    if (!md) { md = document.createElement('meta'); md.name = 'description'; document.head.appendChild(md); }
+    md.content = s[1];
+  }
+
   function textosCategoria() {
     var cat = datosCategorias()[location.pathname.replace(/\/$/, '').toLowerCase()];
     var feed = document.querySelector('section.category-feed');
