@@ -1575,8 +1575,8 @@
     var p = location.pathname.replace(/\/$/, '');
     var css = '.cx-nav{max-width:1100px;margin:10px auto 40px;padding:0 16px;font-family:inherit}' +
       '.cx-nav .nv-in{display:grid;grid-template-columns:1.15fr 1fr;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.18);' +
-      'background:radial-gradient(circle at 12% 18%,rgba(232,190,110,.22) 0 26px,transparent 27px),radial-gradient(circle at 38% 78%,rgba(232,190,110,.14) 0 40px,transparent 41px),' +
-      'radial-gradient(circle at 70% 30%,rgba(232,190,110,.12) 0 18px,transparent 19px),radial-gradient(ellipse at 0 0,#24402f,#12201b 70%)}' +
+      'background:radial-gradient(circle at 92% 8%,rgba(232,190,110,.16),transparent 120px),radial-gradient(circle at 70% 96%,rgba(232,190,110,.12),transparent 150px),' +
+      'radial-gradient(ellipse at 0 0,#24402f,#12201b 70%)}' +
       '.cx-nav .nv-txt{padding:46px 44px;display:flex;flex-direction:column;justify-content:center;color:#f6eede}' +
       '.cx-nav .nv-tag{font-size:12px;letter-spacing:3px;color:#d6af62;margin-bottom:14px}' +
       '.cx-nav h2{font-family:"Bodoni MT",Didot,"Playfair Display",Georgia,serif;font-weight:400;color:#f6eede;font-size:44px;line-height:1.08;margin:0 0 14px;text-transform:none;letter-spacing:0}' +
@@ -1595,6 +1595,7 @@
       '.cx-navi:hover{background:linear-gradient(90deg,#182a23,#2b4b39)}' +
       '.cx-navi i{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:#d6af62;box-shadow:0 0 10px #d6af62;font-style:normal}' +
       '.cx-navi span{flex:1}.cx-navi b{color:#d6af62}.cx-navi u{white-space:nowrap;text-decoration:none;font-weight:700;color:#d6af62}' +
+      '.cx-navi:link,.cx-navi:visited,.cx-navi span{color:#f6eede!important;-webkit-text-fill-color:#f6eede}.cx-navi b,.cx-navi u{color:#d6af62!important;-webkit-text-fill-color:#d6af62}' +
       '@media(max-width:600px){.cx-navi{flex-wrap:wrap}.cx-navi u{flex:1 1 100%;padding-left:20px}}';
     var estilo = function () {
       if (document.querySelector('style.cx-nav-css')) return;
