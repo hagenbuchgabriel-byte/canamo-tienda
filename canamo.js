@@ -875,6 +875,20 @@
     var BORCEGOS = ['/borcegos/borcego-tison-negro', '/borcegos/borcego-tison-roble', '/borcegos/borcego-tison-tostado',
       '/borcegos/borcego-tison-camel-edicion-limitada', '/borcegos/borcego-negro-milan-con-cierre', '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada'];
     return {
+      'regalos-de-navidad-para-hombre-que-calzado-regalar-y-como-acertar-el-talle': {
+        fecha: '2026-12-07',
+        productos: { tras: /más elegidos/i, lista: ['/borcegos/borcego-tison-negro', '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada', '/borcegos/borcego-negro-milan-con-cierre',
+          '/borcegos/borcego-tison-roble', '/zapatillas/zueco-coco-color-suela', '/zapatillas/pancha-canamo-lona-tostado', '/accesorios/cinturon-negro-cuero-vacuno', '/accesorios/cinturon-marron-cuero-vacuno-chocolate-p4'] },
+        fotos: [
+          { tras: /cómo es él/i, imgs: [[I + 'e01bf734ad2b225507180c69339e09ed4165394531b6ae57d87bf0fc76787b7710140.jpg', 'Borcego MOTO, para el que anda en moto'],
+            [I + 'f38a9fd2e2d99fbe0dd654c0443ba1c04148f1cf5adb97ddd492017d391b6d9210140.png', 'Borcego Tison Negro, el clásico'],
+            [I + 'bb2dc69210585030d4e45bcbd084362a3365553b965fd0da044b521f7d22bf8f10140.jpg', 'Zueco Coco, para el verano']] }
+        ],
+        botones: [['/borcegos', 'Ver borcegos'], ['/guia-de-talles', 'Guía de talles']],
+        seo: ['Regalos de Navidad para hombre: borcegos, zuecos y más hechos a mano | Canamo',
+          'Ideas de regalo de Navidad para hombre: Borcego MOTO, Tison, Milan, zuecos, panchas y cinturones. Comprá hasta el 17/12, tarjeta o envoltorio navideño y cambio de talle en 10 días.'],
+        titulo: 'Regalos de Navidad para hombre: qué calzado regalar'
+      },
       'zuecos-de-hombre-como-elegirlos-que-talle-pedir-y-como-combinarlos': {
         fecha: '2026-12-06',
         productos: { tras: /nuestro zueco/i, lista: ['/zapatillas/zueco-coco-color-suela', '/zapatillas/pancha-canamo-lona-tostado', '/zapatillas/pancha-canamo-lona-negra'] },
