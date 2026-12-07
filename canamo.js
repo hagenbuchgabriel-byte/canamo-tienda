@@ -853,6 +853,7 @@
   // Link desde el producto a su nota del blog (al final de la descripcion)
   function guiaBlog() {
     var p = location.pathname, N = [
+      [/zueco/, 'zuecos-de-hombre-como-elegirlos-que-talle-pedir-y-como-combinarlos', 'Zuecos de hombre: cómo elegirlos, qué talle pedir y cómo combinarlos'],
       [/pancha|nautico-kansas/, 'panchas-de-hombre-para-el-verano-cual-elegir-talles-y-como-combinarlas', 'Panchas de hombre para el verano: cuál elegir, talles y cómo combinarlas'],
       [/borcego-negro-moto/, 'borcegos-para-moto-como-elegir-uno-para-pasar-los-cambios', 'Borcegos para moto: cómo elegir uno para pasar los cambios'],
       [/tison-negro|milan/, 'borcegos-negros-de-hombre-tison-o-milan-cual-elegir-y-como-usarlos', 'Borcegos negros de hombre: Tison o Milan, cuál elegir'],
@@ -869,6 +870,21 @@
     var BORCEGOS = ['/borcegos/borcego-tison-negro', '/borcegos/borcego-tison-roble', '/borcegos/borcego-tison-tostado',
       '/borcegos/borcego-tison-camel-edicion-limitada', '/borcegos/borcego-negro-milan-con-cierre', '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada'];
     return {
+      'zuecos-de-hombre-como-elegirlos-que-talle-pedir-y-como-combinarlos': {
+        fecha: '2026-12-06',
+        productos: { tras: /nuestro zueco/i, lista: ['/zapatillas/zueco-coco-color-suela', '/zapatillas/pancha-canamo-lona-tostado', '/zapatillas/pancha-canamo-lona-negra'] },
+        fotos: [
+          { tras: /qué es un zueco/i, imgs: [[I + '0e7ec6ba8dc472d4f204493d9fdc024490a49b5fc0e01f8082cf384fd3845a3610140.jpg', 'Zueco Coco de hombre, vista de arriba'],
+            [I + 'dbf395c587f32d092578f5607e3809b83a6aec82991b37bc50aee6df0cc02f3a10140.jpg', 'Zueco mule con base de goma EVA'],
+            [I + '61c710b924ff91cef5fb95bea9cc2c9fe3459e9ff3d6c3214622bc8b6c9ec39c10140.jpg', 'Zueco Coco color suela']] },
+          { tras: /cómo combinar/i, imgs: [[I + 'bb2dc69210585030d4e45bcbd084362a3365553b965fd0da044b521f7d22bf8f10140.jpg', 'Zuecos con lino y pantalón blanco'],
+            [I + '8cae2f61d2247ad6f689046462b31393a0d4eadeda24317a8a79556c2ede904b10140.jpg', 'Zuecos con jean']] }
+        ],
+        botones: [['/zapatillas/zueco-coco-color-suela', 'Ver el Zueco Coco'], ['/guia-de-talles', 'Guía de talles']],
+        seo: ['Zuecos de hombre: cómo elegirlos, qué talle pedir y cómo combinarlos | Canamo',
+          'Zueco Coco de hombre hecho a mano en Mataderos: microfibra sintética, base de goma EVA y talles 39 al 45 (horma chica, pedí un talle más). Cómo combinarlo en verano.'],
+        titulo: 'Zuecos de hombre: cómo elegirlos y combinarlos'
+      },
       'panchas-de-hombre-para-el-verano-cual-elegir-talles-y-como-combinarlas': {
         fecha: '2026-12-05',
         productos: { tras: /nuestras panchas/i, lista: ['/zapatillas/pancha-canamo-lona-tostado', '/zapatillas/pancha-canamo-lona-negra', '/zapatillas/pancha-azul-jean',
