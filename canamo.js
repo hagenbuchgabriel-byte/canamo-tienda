@@ -1533,7 +1533,7 @@
     st.textContent = '.cx-nuevo{max-width:1100px;margin:20px auto 40px;padding:0 16px;font-family:inherit}' +
       '.cx-nuevo .cn-in{display:grid;grid-template-columns:1fr 1fr;background:#111;color:#fff;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.18)}' +
       '.cx-nuevo .cn-foto{position:relative;min-height:420px;background:#222}' +
-      '.cx-nuevo .cn-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s ease}' +
+      '.cx-nuevo .cn-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;transform-origin:50% 100%;transition:transform 1.2s ease}' + // anclada abajo: el borcego siempre entero
       '.cx-nuevo .cn-in:hover .cn-foto img{transform:scale(1.04)}' +
       '.cx-nuevo .cn-txt{padding:42px 40px;display:flex;flex-direction:column;justify-content:center}' +
       '.cx-nuevo .cn-tag{display:inline-block;align-self:flex-start;background:#f3c98b;color:#111;font-weight:800;font-size:12px;letter-spacing:2px;border-radius:999px;padding:6px 14px;margin-bottom:14px}' +
