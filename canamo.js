@@ -234,6 +234,7 @@
   var PAN_N = W + 'pancha-canamo-lona-negra', PAN_T = W + 'pancha-canamo-lona-tostado';
   var KAN_N = W + 'nautico-kansas-negro-gris-lona', KAN_T = W + 'nautico-kansas-tostado';
   var MOTO = '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada', MILAN = '/borcegos/borcego-negro-milan-con-cierre';
+  var ZUE_S = W + 'zueco-coco-color-suela', ZUE_N = W + 'zueco-coco-negro';
 
   var OTRO_COLOR = 'Mismo modelo, otro color';
   var JUNTOS = 'Se lleva mucho con este modelo';
@@ -262,6 +263,8 @@
   regla(PAN_T, PAN_N, OTRO_COLOR, TISON_T, JUNTOS);
   regla(KAN_N, KAN_T, OTRO_COLOR, TISON_N, JUNTOS);
   regla(KAN_T, KAN_N, OTRO_COLOR, TISON_T, JUNTOS);
+  regla(ZUE_S, ZUE_N, OTRO_COLOR, PAN_T, JUNTOS);
+  regla(ZUE_N, ZUE_S, OTRO_COLOR, PAN_N, JUNTOS); // nuevo (7/12): sin ventas todavia
   regla(CINTO_N, TISON_N, COMBINA, NAZ_N, COMBINA);
   regla(CINTO_M, TISON_R, COMBINA, NAZ_M, COMBINA);
   // Si un producto no tiene regla o falta alguno, se completa con estos
@@ -279,7 +282,7 @@
   function libre(u) { return u && usados.indexOf(u) === -1; }
 
   // Un solo calzado, y de otro modelo (no el mismo en otro color)
-  function modelo(u) { var m = u.match(/tison|milan|moto|nazare|tolhuin|holbox|londres|pancha|kansas|cinturon/); return m ? m[0] : u; }
+  function modelo(u) { var m = u.match(/tison|milan|moto|nazare|tolhuin|holbox|londres|pancha|kansas|cinturon|zueco/); return m ? m[0] : u; }
   var esMarron = /marron|roble|tostado|camel|chocolate|suela/.test(path);
   var lista = [];
   (REGLAS[path] || []).concat([[esMarron ? NAZ_M : NAZ_N, COMBINA]], RESERVA).forEach(function (x) {
@@ -879,7 +882,7 @@
       'regalos-de-navidad-para-hombre-que-calzado-regalar-y-como-acertar-el-talle': {
         fecha: '2026-12-07',
         productos: { tras: /más elegidos/i, lista: ['/borcegos/borcego-tison-negro', '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada', '/borcegos/borcego-negro-milan-con-cierre',
-          '/borcegos/borcego-tison-roble', '/zapatillas/zueco-coco-color-suela', '/zapatillas/pancha-canamo-lona-tostado', '/accesorios/cinturon-negro-cuero-vacuno', '/accesorios/cinturon-marron-cuero-vacuno-chocolate-p4'] },
+          '/borcegos/borcego-tison-roble', '/zapatillas/zueco-coco-color-suela', '/zapatillas/zueco-coco-negro', '/zapatillas/pancha-canamo-lona-tostado', '/accesorios/cinturon-negro-cuero-vacuno', '/accesorios/cinturon-marron-cuero-vacuno-chocolate-p4'] },
         fotos: [
           { tras: /cómo es él/i, imgs: [[I + 'e01bf734ad2b225507180c69339e09ed4165394531b6ae57d87bf0fc76787b7710140.jpg', 'Borcego MOTO, para el que anda en moto'],
             [I + 'f38a9fd2e2d99fbe0dd654c0443ba1c04148f1cf5adb97ddd492017d391b6d9210140.png', 'Borcego Tison Negro, el clásico'],
@@ -892,7 +895,7 @@
       },
       'zuecos-de-hombre-como-elegirlos-que-talle-pedir-y-como-combinarlos': {
         fecha: '2026-12-06',
-        productos: { tras: /nuestro zueco/i, lista: ['/zapatillas/zueco-coco-color-suela', '/zapatillas/pancha-canamo-lona-tostado', '/zapatillas/pancha-canamo-lona-negra'] },
+        productos: { tras: /nuestro zueco/i, lista: ['/zapatillas/zueco-coco-color-suela', '/zapatillas/zueco-coco-negro', '/zapatillas/pancha-canamo-lona-tostado', '/zapatillas/pancha-canamo-lona-negra'] },
         fotos: [
           { tras: /qué es un zueco/i, imgs: [[I + '0e7ec6ba8dc472d4f204493d9fdc024490a49b5fc0e01f8082cf384fd3845a3610140.jpg', 'Zueco Coco de hombre, vista de arriba'],
             [I + 'dbf395c587f32d092578f5607e3809b83a6aec82991b37bc50aee6df0cc02f3a10140.jpg', 'Zueco mule con base de goma EVA'],
@@ -900,9 +903,9 @@
           { tras: /cómo combinar/i, imgs: [[I + 'bb2dc69210585030d4e45bcbd084362a3365553b965fd0da044b521f7d22bf8f10140.jpg', 'Zuecos con lino y pantalón blanco'],
             [I + '8cae2f61d2247ad6f689046462b31393a0d4eadeda24317a8a79556c2ede904b10140.jpg', 'Zuecos con jean']] }
         ],
-        botones: [['/zapatillas/zueco-coco-color-suela', 'Ver el Zueco Coco'], ['/guia-de-talles', 'Guía de talles']],
+        botones: [['/zapatillas/zueco-coco-color-suela', 'Zueco Coco Suela'], ['/zapatillas/zueco-coco-negro', 'Zueco Coco Negro'], ['/guia-de-talles', 'Guía de talles']],
         seo: ['Zuecos de hombre: cómo elegirlos, qué talle pedir y cómo combinarlos | Canamo',
-          'Zueco Coco de hombre hecho a mano en Mataderos: microfibra sintética, base de goma EVA y talles 39 al 45 (horma chica, pedí un talle más). Cómo combinarlo en verano.'],
+          'Zueco Coco de hombre en color suela y negro, hecho a mano en Mataderos: microfibra sintética, base de goma EVA y talles 39 al 45 (horma chica, pedí un talle más). Cómo combinarlo.'],
         titulo: 'Zuecos de hombre: cómo elegirlos y combinarlos'
       },
       'panchas-de-hombre-para-el-verano-cual-elegir-talles-y-como-combinarlas': {
