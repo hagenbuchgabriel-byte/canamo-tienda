@@ -54,6 +54,7 @@
   try { fabrica(); } catch (e) {}
   try { numerosHome(); } catch (e) {}
   try { novedadHome(); } catch (e) {}
+  try { navidad(); } catch (e) {}
   try { avisoTransferencia(); } catch (e) {}
   try { zoomFotos(); } catch (e) {}
   var form = document.getElementById('add_to_cart-form');
@@ -1562,6 +1563,72 @@
       box.querySelector('.cn-precio').innerHTML = f(p.precio) + (p.precio_anterior > p.precio ? '<s>' + f(p.precio_anterior) + '</s>' : '');
       box.querySelector('.cn-trf').textContent = f(p.precio * 0.9) + ' con transferencia (10 % OFF)';
     }).catch(function () {});
+  }
+
+  // Navidad 2026: banner en la home + aviso en categorias y productos, con link a la nota de regalos.
+  // Hasta el 17/12 (hora Argentina): "llega antes de Navidad". Del 18 al 24/12: retiro en el local. Desde el 25/12 no se muestra.
+  function navidad() {
+    var ahora = Date.now();
+    if (ahora >= Date.UTC(2026, 11, 25, 3)) return;
+    var aTiempo = ahora < Date.UTC(2026, 11, 18, 3);
+    var NOTA = '/blog/regalos-de-navidad-para-hombre-que-calzado-regalar-y-como-acertar-el-talle';
+    var p = location.pathname.replace(/\/$/, '');
+    var css = '.cx-nav{max-width:1100px;margin:10px auto 40px;padding:0 16px;font-family:inherit}' +
+      '.cx-nav .nv-in{display:grid;grid-template-columns:1.15fr 1fr;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.18);' +
+      'background:radial-gradient(circle at 12% 18%,rgba(232,190,110,.22) 0 26px,transparent 27px),radial-gradient(circle at 38% 78%,rgba(232,190,110,.14) 0 40px,transparent 41px),' +
+      'radial-gradient(circle at 70% 30%,rgba(232,190,110,.12) 0 18px,transparent 19px),radial-gradient(ellipse at 0 0,#24402f,#12201b 70%)}' +
+      '.cx-nav .nv-txt{padding:46px 44px;display:flex;flex-direction:column;justify-content:center;color:#f6eede}' +
+      '.cx-nav .nv-tag{font-size:12px;letter-spacing:3px;color:#d6af62;margin-bottom:14px}' +
+      '.cx-nav h2{font-family:"Bodoni MT",Didot,"Playfair Display",Georgia,serif;font-weight:400;color:#f6eede;font-size:44px;line-height:1.08;margin:0 0 14px;text-transform:none;letter-spacing:0}' +
+      '.cx-nav h2 em{color:#d6af62}' +
+      '.cx-nav .nv-line{width:70px;height:2px;background:#d6af62;margin:0 0 16px}' +
+      '.cx-nav p{color:#e4dccb;font-size:16px;line-height:1.6;margin:0 0 22px}.cx-nav p b{color:#fff}' +
+      '.cx-nav .nv-btns{display:flex;flex-wrap:wrap;gap:10px}' +
+      '.cx-nav .nv-btns a{border-radius:999px;padding:13px 24px;font-weight:700;text-decoration:none;transition:transform .2s ease,background .2s}' +
+      '.cx-nav .nv-b1{background:#d6af62;color:#12201b!important}.cx-nav .nv-b1:hover{background:#e6c47e;transform:translateY(-2px)}' +
+      '.cx-nav .nv-b2{border:1px solid rgba(214,175,98,.6);color:#f6eede!important}.cx-nav .nv-b2:hover{background:rgba(214,175,98,.15)}' +
+      '.cx-nav .nv-foto{position:relative;min-height:400px;display:block}' +
+      '.cx-nav .nv-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;transition:transform 1.2s ease}' +
+      '.cx-nav .nv-in:hover .nv-foto img{transform:scale(1.04)}' +
+      '@media(max-width:800px){.cx-nav .nv-in{grid-template-columns:1fr}.cx-nav .nv-foto{min-height:260px;order:-1}.cx-nav .nv-txt{padding:28px 22px}.cx-nav h2{font-size:34px}.cx-nav .nv-btns a{flex:1 1 100%;text-align:center}}' +
+      '.cx-navi{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#12201b,#24402f);color:#f6eede;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px;line-height:1.45;text-decoration:none!important}' +
+      '.cx-navi:hover{background:linear-gradient(90deg,#182a23,#2b4b39)}' +
+      '.cx-navi i{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:#d6af62;box-shadow:0 0 10px #d6af62;font-style:normal}' +
+      '.cx-navi span{flex:1}.cx-navi b{color:#d6af62}.cx-navi u{white-space:nowrap;text-decoration:none;font-weight:700;color:#d6af62}' +
+      '@media(max-width:600px){.cx-navi{flex-wrap:wrap}.cx-navi u{flex:1 1 100%;padding-left:20px}}';
+    var estilo = function () {
+      if (document.querySelector('style.cx-nav-css')) return;
+      var st = document.createElement('style'); st.className = 'cx-nav-css'; st.textContent = css; document.head.appendChild(st);
+    };
+    var aviso = aTiempo ? '<b>¿Es para regalar?</b> Comprá hasta el 17/12 y llega antes de Navidad. Tarjeta o envoltorio navideño, y cambio de talle en 10 días.'
+      : '<b>¿Se te hizo tarde para Navidad?</b> Retiralo en nuestro local de Mataderos coordinando por WhatsApp.';
+    var tira = function (ref, donde) {
+      if (!ref || document.querySelector('.cx-navi')) return;
+      estilo();
+      var a = document.createElement('a');
+      a.className = 'cx-navi'; a.href = NOTA;
+      a.innerHTML = '<i></i><span>' + aviso + '</span><u>Ideas de regalo →</u>';
+      ref.insertAdjacentElement(donde, a);
+    };
+    if (p === '') {
+      var ref = document.querySelector('.block-products-set');
+      if (!ref || document.querySelector('.cx-nav')) return;
+      estilo();
+      var box = document.createElement('section');
+      box.className = 'cx-nav';
+      box.innerHTML = '<div class="nv-in"><div class="nv-txt"><span class="nv-tag">GUÍA DE REGALOS · NAVIDAD</span>' +
+        '<h2>Regalos de Navidad <em>para hombre</em></h2><div class="nv-line"></div>' +
+        '<p>' + (aTiempo ? '<b>Comprá hasta el 17 de diciembre</b> y llega antes de Navidad. ' : '<b>¿Se te hizo tarde?</b> Retiralo en nuestro local de Mataderos coordinando por WhatsApp. ') +
+        'Pedinos tarjeta o envoltorio navideño, y si el talle no va, tiene 10 días para cambiarlo.</p>' +
+        '<div class="nv-btns"><a class="nv-b1" href="' + NOTA + '">Ver ideas de regalo</a><a class="nv-b2" href="/guia-de-talles">Cómo acertar el talle</a></div></div>' +
+        '<a class="nv-foto" href="' + NOTA + '"><img src="https://hagenbuchgabriel-byte.github.io/canamo-tienda/borcego-marron-roble-hombre-caminando.jpg" alt="Borcego Tison Roble de hombre, regalo de Navidad hecho en Mataderos" loading="lazy"></a></div>';
+      ref.insertAdjacentElement('beforebegin', box);
+      return;
+    }
+    var feed = document.querySelector('.products-feed__content');
+    if (feed) return tira(feed, 'beforebegin');
+    var form = document.getElementById('add_to_cart-form');
+    if (form) tira(form, 'afterend');
   }
 
   // Fotos: permite pellizcar para hacer zoom en el celular (la plantilla lo bloqueaba)
