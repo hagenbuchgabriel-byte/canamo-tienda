@@ -1042,6 +1042,7 @@
       '.nb .nb-fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}' +
       '.nb .nb-fotos figure{margin:0;border-radius:12px;overflow:hidden;background:#f3f3f3}' +
       '.nb .nb-fotos img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}' +
+      '.nb .nb-fotos.nb-cuad img{aspect-ratio:1}' +
       '.nb .nb-fotos figcaption{font-size:13px;padding:6px 10px;color:#555}' +
       '.nb .nb-prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:18px 0}' +
       '.nb .nb-prod{display:block;border:1px solid #eee;border-radius:12px;overflow:hidden;text-decoration:none!important;color:#111;background:#fff}' +
@@ -1082,6 +1083,19 @@
       d.className = 'nb-fotos';
       d.innerHTML = g.imgs.map(function (x) { return '<figure><img loading="lazy" src="' + x[0] + '" alt="' + x[1] + '"><figcaption>' + x[1] + '</figcaption></figure>'; }).join('');
       ult.insertAdjacentElement('afterend', d);
+      // Que el calzado se vea entero: si todas las fotos del bloque son cuadradas (calzado solo),
+      // el marco pasa a cuadrado (sin cortar punta ni taco); en fotos verticales (looks) se priorizan los pies.
+      var imgs = [].slice.call(d.querySelectorAll('img')), listas = 0;
+      var revisar = function () {
+        if (++listas < imgs.length) return;
+        var cuad = imgs.every(function (i) { return !i.naturalWidth || i.naturalWidth >= i.naturalHeight * 0.9; });
+        if (cuad) d.classList.add('nb-cuad');
+        imgs.forEach(function (i) { if (i.naturalWidth && i.naturalWidth < i.naturalHeight * 0.7) i.style.objectPosition = '50% 80%'; });
+      };
+      imgs.forEach(function (i) {
+        if (i.complete || getComputedStyle(i.parentNode).display === 'none') revisar(); // oculta en celular: no carga
+        else { i.addEventListener('load', revisar); i.addEventListener('error', revisar); }
+      });
     });
 
     if (nota.productos) {
