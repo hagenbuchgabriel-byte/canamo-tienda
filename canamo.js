@@ -89,7 +89,10 @@
     '.cxa>button:after{content:"";width:9px;height:9px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 6px 4px}',
     '.cxa>button.on:after{transform:rotate(-135deg);margin:4px 6px 0}',
     '.cxa>div{padding-bottom:12px}',
-    '.cxw{margin-top:24px}',
+    '.cxw{margin-top:32px}',
+    /* Calcula el envio: en iPhone el campo se veia con la esquina redondeada y quedaba una linea rara */
+    '#shipment_cost-form input,#shipment_cost-form button{-webkit-appearance:none;appearance:none;box-shadow:none}',
+    '#shipment_cost-form input{border-radius:6px 0 0 6px!important}#shipment_cost-form button{border-radius:0 6px 6px 0!important}',
     '.cxw p{margin:0 0 10px}'
   ].join('');
   var st = document.createElement('style');
