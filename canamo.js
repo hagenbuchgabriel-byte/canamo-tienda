@@ -93,6 +93,8 @@
     /* Calcula el envio: en iPhone el campo se veia con la esquina redondeada y quedaba una linea rara */
     '#shipment_cost-form input,#shipment_cost-form button{-webkit-appearance:none;appearance:none;box-shadow:none}',
     '#shipment_cost-form input{border-radius:6px 0 0 6px!important}#shipment_cost-form button{border-radius:0 6px 6px 0!important}',
+    /* Celular: Descripcion pegada a Tipo de horma/Entregas/Cambios, sin doble linea ni hueco */
+    '@media(max-width:959px){[class~="uk-hidden@m"]:has(>.cxd){margin-top:0!important}[class~="uk-hidden@m"]>.cxd{border-top:0}}',
     '.cxw p{margin:0 0 10px}'
   ].join('');
   var st = document.createElement('style');
