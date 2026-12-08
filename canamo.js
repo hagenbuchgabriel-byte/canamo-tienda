@@ -588,6 +588,23 @@
     if (!c || c.classList.contains('gt')) return;
     c.classList.add('gt');
 
+    // SEO/GEO: titulo y descripcion que responden "¿que talle de borcego pido?" + preguntas frecuentes como datos estructurados
+    document.title = '¿Qué talle de borcego pido? Guía de talles en cm (35 al 46) | Canamo';
+    var md = document.querySelector('meta[name="description"]');
+    if (!md) { md = document.createElement('meta'); md.name = 'description'; document.head.appendChild(md); }
+    md.content = 'Cómo elegir el talle de borcego: medí tu pie en cm y compará con la plantilla. Tablas de Canamo para borcegos (35 al 46), zapatos, zuecos y zapatillas, con calculadora.';
+    var faq = [];
+    c.querySelectorAll('h3').forEach(function (h) {
+      var p = h.nextElementSibling;
+      if (/\?$/.test(h.textContent.trim()) && p && p.tagName === 'P') faq.push({ '@type': 'Question', name: h.textContent.trim(), acceptedAnswer: { '@type': 'Answer', text: p.textContent.trim() } });
+    });
+    if (faq.length) {
+      var ld = document.createElement('script');
+      ld.type = 'application/ld+json';
+      ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq });
+      document.head.appendChild(ld);
+    }
+
     var css = '.gt{max-width:860px;margin:0 auto;font-size:15px;line-height:1.6;color:#222}' +
       '.gt>p:first-child{font-size:17px;background:#f6f1ea;border-radius:14px;padding:18px 20px;margin-bottom:8px}' +
       '.gt h2{font-size:22px;margin:38px 0 12px;padding-bottom:8px;border-bottom:2px solid #111;text-transform:none;letter-spacing:0}' +
