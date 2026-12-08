@@ -486,6 +486,21 @@
       'Collar de amatista natural, de color púrpura. Por tradición se asocia con la claridad y el equilibrio. Para usar o para regalar.' + ENV];
     SEO[A + 'collar-de-citrino-piedra-del-sol'] = ['Collar de citrino, la piedra del sol, 60 cm | Canamo',
       'Collar de cuarzo citrino 100% natural, de tono dorado brillante. Largo: 60 cm. Elegante y combinable, para uso diario o para regalar.' + ENV];
+    // 9/12: los 7 accesorios que faltaban (sin afirmaciones de salud)
+    SEO[A + 'collar-de-cuarzo-rosa-piedra-del-amor'] = ['Collar de cuarzo rosa, la piedra del amor, con estuche | Canamo',
+      'Collar de cuarzo rosa 100% natural, elegido a mano, con estuche de regalo incluido. Largo: 60 cm. Un regalo con significado.' + ENV];
+    SEO[A + 'collar-de-onix-cielo-paz'] = ['Collar de ónix cielo, piedra natural de tonos suaves | Canamo',
+      'Collar de ónix cielo, piedra natural de tonos celestes suaves. Por tradición se asocia con la calma. Delicado, para usar todos los días o para regalar.' + ENV];
+    SEO[A + 'collar-de-perlas-de-ojo-de-tigre-piedra-natural'] = ['Collar de perlas de ojo de tigre, piedra natural, 45 a 55 cm | Canamo',
+      'Collar de perlas de ojo de tigre natural, en tonos marrón, dorado y miel, con hilo encerado y cierre mosquetón. Largos de 45, 50 y 55 cm.' + ENV];
+    SEO[A + 'collar-ojo-de-tigre-intuicion'] = ['Collar de ojo de tigre, piedra natural, 60 cm | Canamo',
+      'Collar de ojo de tigre 100% natural, en tonos dorados y marrones. Por tradición se asocia con la fuerza interior y la protección. Largo: 60 cm.' + ENV];
+    SEO[A + 'combo-x3-collar-acero-quirurgico-piedras-naturales'] = ['Combo de 3 collares de acero quirúrgico con piedras naturales | Canamo',
+      'Combo de 3 collares con cadena de acero quirúrgico y piedras naturales: citrino, ojo de tigre y ónix cielo. Largo: 60 cm. Ideal para regalar.' + ENV];
+    SEO[A + 'pulsera-de-piedra-volcanica-proteccion'] = ['Pulsera de piedra volcánica natural, 16 a 20 cm | Canamo',
+      'Pulsera de piedra volcánica natural, simple y combinable para todos los días. Por tradición se asocia con la protección. Medidas de 16, 18 y 20 cm.' + ENV];
+    SEO[A + 'pulsera-piedra-de-la-luna'] = ['Pulsera de piedra de la luna natural, 16 a 20 cm | Canamo',
+      'Pulsera de piedra de la luna natural, de brillo suave, para uso diario o para regalar. Medidas de 16, 18 y 20 cm.' + ENV];
     // Pagina de todos los productos (Search Console 8/12: 645 impresiones con titulo generico)
     SEO['/productos'] = ['Calzado de hombre de fábrica: borcegos, zapatos y zuecos | Canamo',
       'Todos los productos de Canamo, fábrica de calzado en Mataderos: borcegos de hombre Tison, Milan y MOTO, zapatos Nazare y Tolhuin, zuecos, panchas y cinturones de cuero.' + ENV];
@@ -1039,7 +1054,7 @@
           { tras: /para el trabajo/i, imgs: [[I + 'f38a9fd2e2d99fbe0dd654c0443ba1c04148f1cf5adb97ddd492017d391b6d9210140.png', 'Tison Negro, look prolijo'],
             [I + '3eaa56d4efc50280aff3939353cebaa0fd5bd0e3cc90371899a16556e77a216010140.jpg', 'Milan con campera'],
             [I + 'e67e2370b3b7ec1445ebab5c505a35691ca7b2f1ac633cff6103cd3db05f959c10140.jpg', 'Tison Roble con pantalón gris']] },
-          { tras: /fin de semana/i, imgs: [[I + '3ec355ea81c9de5a305786e54e3bfee7b0b225d76075d84b85bdfe48e6df7a7110140.jpg', 'Con bermuda'],
+          { tras: /fin de semana/i, imgs: [[I + '3ec355ea81c9de5a305786e54e3bfee7b0b225d76075d84b85bdfe48e6df7a7110140.jpg', 'Borcegos de hombre con bermuda'],
             [I + 'ff27009ad8486e7bf619d99856e86895cd58c7b679dcfc5804415df96a1a68e010140.jpg', 'Look de verano'],
             [I + 'a599107eef7e9b64e1aef5fa9406283a3488af4ae50e51da19b61198f6b571d310140.jpg', 'Tison Tostado en la calle']] },
           { tras: /total black/i, imgs: [[I + '71ea4473d921bdd6511f74afda89851e1fd89ce461e55dccded641de2c77cd9410140.jpg', 'Tison Negro'],
@@ -1050,8 +1065,9 @@
             [I + 'e693ff7d4028abc511b62862d14a362f609bdfc9cdabbd7de606d4b9582b2a0810140.jpg', 'Tison Roble en la calle']] }
         ],
         botones: [['/borcegos', 'Ver todos los borcegos'], ['/guia-de-talles', 'Guía de talles']],
-        seo: ['Cómo combinar borcegos de hombre: con jean, bermuda y traje | Canamo',
-          'Outfits con borcegos de hombre para cada ocasión: con jean, bermuda y medias blancas, pantalón de vestir, traje y total black. Con fotos reales y consejos.'],
+        // 9/12: puesto 4-7 pero CTR 0,9 %; las busquedas dicen "outfit" y "bermuda con borcegos"
+        seo: ['Outfits con borcegos de hombre: con bermuda, jean y traje (con fotos)',
+          'Cómo combinar borcegos de hombre con bermuda, jean, pantalón de vestir, traje y medias blancas: qué va y qué no, con fotos reales de borcegos negros y marrones.'],
         titulo: 'Cómo combinar borcegos de hombre: looks para cada ocasión'
       },
       'como-cuidar-tus-borcegos-limpieza-secado-y-trucos-para-que-duren-mas': {
