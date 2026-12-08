@@ -918,6 +918,25 @@
     var BORCEGOS = ['/borcegos/borcego-tison-negro', '/borcegos/borcego-tison-roble', '/borcegos/borcego-tison-tostado',
       '/borcegos/borcego-tison-camel-edicion-limitada', '/borcegos/borcego-negro-milan-con-cierre', '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada'];
     return {
+      'que-zapatos-usar-en-las-fiestas-de-fin-de-ano-guia-para-hombre': {
+        fecha: '2026-12-09',
+        productos: { tras: /nuestros zapatos para las fiestas/i, lista: ['/zapatos/zapato-nazare-negro', '/zapatos/zapato-nazare-negro-base-negra-acordonado',
+          '/zapatos/zapato-nazare-marron-chocolate', '/zapatos/nazare-chocolate-tornasolado', '/zapatos/zapato-holbox-marron',
+          '/zapatos/zapatos-botita-tolhuin-acordonado-negro', '/zapatos/zapatos-botita-tolhuin-acordonado-marron',
+          '/accesorios/cinturon-negro-cuero-vacuno', '/accesorios/cinturon-marron-cuero-vacuno-chocolate-p4'] },
+        fotos: [
+          { tras: /según la fiesta/i, imgs: [[I + '2a2783e1eeaed4bbb6264a79f74bf2ccb4d093ebdbdffdc7433d9fa26e8e89ff10140.jpg', 'Zapato Nazare negro de hombre con jean oscuro'],
+            [I + '65f4d2c458c5bddfa0b5dcc829ff749df35c86b4f6f42a3cc30982930b9d9ef910140.jpg', 'Zapato Nazare chocolate tornasolado para fiestas'],
+            [I + '88d7486c9f7f1611269e8ada5054415e39882ac384b1d50bfb2fcb1d8c6f64f610140.jpg', 'Zapato Nazare marrón chocolate de vestir']] },
+          { tras: /zapato o botita/i, imgs: [[I + '31925740c115215e5555b0d1d5e6d3497b19759e48b67e334aeccbd3a70b4a8210140.jpg', 'Zapato Nazare negro con cordones'],
+            [I + 'b7bc03fc9406fe14492d60e537c4a71bde1d574be6ca5905d18ad070ea862bd710140.jpg', 'Botita Tolhuin acordonada negra'],
+            [I + '9d8db12c07edb8b467f540f748461ae143ca80210c7efb0bd72e95a39fae085710140.jpg', 'Zapato Holbox marrón']] }
+        ],
+        botones: [['/zapatos', 'Ver todos los zapatos'], ['/guia-de-talles', 'Guía de talles']],
+        seo: ['Qué zapatos usar en las fiestas de fin de año (hombre) | Canamo',
+          'Zapatos de hombre para Navidad, Año Nuevo y casamientos: qué color usar con cada traje, cómo combinar zapato y cinturón y qué talle pedir. Hechos en Mataderos.'],
+        titulo: 'Qué zapatos usar en las fiestas de fin de año'
+      },
       'borcegos-talle-46-para-hombre-modelos-medidas-en-cm-y-como-elegir': {
         fecha: '2026-12-08',
         productos: { tras: /qué borcegos hay en talle 46/i, lista: BORCEGOS },
