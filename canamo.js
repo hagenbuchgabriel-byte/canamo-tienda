@@ -897,6 +897,14 @@
     var BORCEGOS = ['/borcegos/borcego-tison-negro', '/borcegos/borcego-tison-roble', '/borcegos/borcego-tison-tostado',
       '/borcegos/borcego-tison-camel-edicion-limitada', '/borcegos/borcego-negro-milan-con-cierre', '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada'];
     return {
+      'borcegos-talle-46-para-hombre-modelos-medidas-en-cm-y-como-elegir': {
+        fecha: '2026-12-08',
+        productos: { tras: /qué borcegos hay en talle 46/i, lista: BORCEGOS },
+        botones: [['/borcegos', 'Ver todos los borcegos'], ['/guia-de-talles', 'Guía de talles']],
+        seo: ['Borcegos talle 46 para hombre: modelos y medidas en cm | Canamo',
+          'Borcegos talle 46 de hombre: todos los modelos Canamo llegan al 46 (Tison, Milan con cierre y MOTO). Plantilla de 31 cm, cómo saber si sos 46, cuero sintético, hechos en Mataderos.'],
+        titulo: 'Borcegos talle 46 para hombre: modelos y medidas'
+      },
       'borcegos-con-cierre-de-hombre-para-que-sirve-el-cierre-cual-elegir-y-que-talle-pedir': {
         fecha: '2026-12-07',
         productos: { tras: /nuestro borcego con cierre/i, lista: ['/borcegos/borcego-negro-milan-con-cierre', '/borcegos/borcego-tison-negro', '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada'] },
