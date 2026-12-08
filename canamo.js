@@ -882,7 +882,8 @@
       [/zueco/, 'zuecos-de-hombre-como-elegirlos-que-talle-pedir-y-como-combinarlos', 'Zuecos de hombre: cómo elegirlos, qué talle pedir y cómo combinarlos'],
       [/pancha|nautico-kansas/, 'panchas-de-hombre-para-el-verano-cual-elegir-talles-y-como-combinarlas', 'Panchas de hombre para el verano: cuál elegir, talles y cómo combinarlas'],
       [/borcego-negro-moto/, 'borcegos-para-moto-como-elegir-uno-para-pasar-los-cambios', 'Borcegos para moto: cómo elegir uno para pasar los cambios'],
-      [/tison-negro|milan/, 'borcegos-negros-de-hombre-tison-o-milan-cual-elegir-y-como-usarlos', 'Borcegos negros de hombre: Tison o Milan, cuál elegir'],
+      [/milan/, 'borcegos-con-cierre-de-hombre-para-que-sirve-el-cierre-cual-elegir-y-que-talle-pedir', 'Borcegos con cierre de hombre: para qué sirve el cierre y qué talle pedir'],
+      [/tison-negro/, 'borcegos-negros-de-hombre-tison-o-milan-cual-elegir-y-como-usarlos', 'Borcegos negros de hombre: Tison o Milan, cuál elegir'],
       [/tison-(roble|tostado|camel)/, 'borcegos-marrones-y-camel-para-hombre-roble-tostado-o-camel-cual-elegir', 'Borcegos marrones y camel: Roble, Tostado o Camel, cuál elegir']
     ];
     for (var i = 0; i < N.length; i++) {
@@ -896,6 +897,22 @@
     var BORCEGOS = ['/borcegos/borcego-tison-negro', '/borcegos/borcego-tison-roble', '/borcegos/borcego-tison-tostado',
       '/borcegos/borcego-tison-camel-edicion-limitada', '/borcegos/borcego-negro-milan-con-cierre', '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada'];
     return {
+      'borcegos-con-cierre-de-hombre-para-que-sirve-el-cierre-cual-elegir-y-que-talle-pedir': {
+        fecha: '2026-12-07',
+        productos: { tras: /nuestro borcego con cierre/i, lista: ['/borcegos/borcego-negro-milan-con-cierre', '/borcegos/borcego-tison-negro', '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada'] },
+        fotos: [
+          { tras: /para qué sirve el cierre/i, imgs: [[I + 'b81c6ce20d320f0b31496f1bd5236e45896f684e1d11f9878767488348bd468210140.jpg', 'Borcego Milan negro con cierre lateral'],
+            [I + '0744c127ff1710e91daf669c9e7a9216e2920548e69c7d87bcd1293962c07a1210140.jpg', 'Cierre al costado del Borcego Milan'],
+            [I + 'c5b273eb5fd75e7751deb52b9fea6bb2c5c7b5bceb7843b9915885f83026173610140.jpg', 'Milan con cordones y base tractor']] },
+          { tras: /cómo combinarlo/i, imgs: [[I + 'a67e030902393dd6ffe6518c2980f40c2be8450b8ee900f80196c49eb3b8c0ac10140.jpg', 'Milan en la calle'],
+            [I + '7e695e26b1efffab5f339230b93ac2c1488cb3962cb19cd254ac658833f8e29410140.jpg', 'Con jean y sweater'],
+            [I + 'e552c7b4fc196583dc2ca5ebf0763aeab0fb4ca6f138315ad9359679847eac7c10140.jpg', 'Total black con campera de cuero']] }
+        ],
+        botones: [['/borcegos/borcego-negro-milan-con-cierre', 'Ver el Borcego Milan'], ['/guia-de-talles', 'Guía de talles']],
+        seo: ['Borcegos con cierre de hombre: cuál elegir y qué talle pedir | Canamo',
+          'Borcegos con cierre para hombre: para qué sirve el cierre, cierre o cordones, cómo elegir el talle y cuidarlo. Borcego Milan con cierre, cuero sintético, hecho a mano en Mataderos.'],
+        titulo: 'Borcegos con cierre de hombre: para qué sirve el cierre'
+      },
       'regalos-de-navidad-para-hombre-que-calzado-regalar-y-como-acertar-el-talle': {
         fecha: '2026-12-07',
         productos: { tras: /más elegidos/i, lista: ['/borcegos/borcego-tison-negro', '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada', '/borcegos/borcego-negro-milan-con-cierre',
