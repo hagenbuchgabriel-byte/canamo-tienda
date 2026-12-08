@@ -486,6 +486,9 @@
       'Collar de amatista natural, de color púrpura. Por tradición se asocia con la claridad y el equilibrio. Para usar o para regalar.' + ENV];
     SEO[A + 'collar-de-citrino-piedra-del-sol'] = ['Collar de citrino, la piedra del sol, 60 cm | Canamo',
       'Collar de cuarzo citrino 100% natural, de tono dorado brillante. Largo: 60 cm. Elegante y combinable, para uso diario o para regalar.' + ENV];
+    // Pagina de todos los productos (Search Console 8/12: 645 impresiones con titulo generico)
+    SEO['/productos'] = ['Calzado de hombre de fábrica: borcegos, zapatos y zuecos | Canamo',
+      'Todos los productos de Canamo, fábrica de calzado en Mataderos: borcegos de hombre Tison, Milan y MOTO, zapatos Nazare y Tolhuin, zuecos, panchas y cinturones de cuero.' + ENV];
     var s = SEO[location.pathname.replace(/\/$/, '').toLowerCase()];
     if (!s) return;
     document.title = s[0];
