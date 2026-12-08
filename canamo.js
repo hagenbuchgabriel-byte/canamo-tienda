@@ -489,6 +489,9 @@
     // Pagina de todos los productos (Search Console 8/12: 645 impresiones con titulo generico)
     SEO['/productos'] = ['Calzado de hombre de fábrica: borcegos, zapatos y zuecos | Canamo',
       'Todos los productos de Canamo, fábrica de calzado en Mataderos: borcegos de hombre Tison, Milan y MOTO, zapatos Nazare y Tolhuin, zuecos, panchas y cinturones de cuero.' + ENV];
+    // Pagina de inicio (Search Console 8/12: "canamo calzado" en el puesto 20; el titulo era "Tienda online de Canamo")
+    SEO[''] = ['Canamo: calzado de hombre de fábrica | Borcegos hechos en Mataderos',
+      'Canamo es una fábrica de calzado de hombre en Mataderos (CABA): borcegos Tison, Milan y MOTO, zapatos, zuecos y panchas hechos a mano, de cuero sintético.' + ENV];
     var s = SEO[location.pathname.replace(/\/$/, '').toLowerCase()];
     if (!s) return;
     document.title = s[0];
@@ -1321,7 +1324,7 @@
     var URL_P = 'https://www.canamo.com.ar/fabrica-de-calzado-en-mataderos';
     var F = 'https://hagenbuchgabriel-byte.github.io/canamo-tienda/';
 
-    document.title = 'Fábrica de calzado en Mataderos: así hacemos nuestros borcegos | Canamo';
+    document.title = 'Canamo, fábrica de calzado en Mataderos: así hacemos los borcegos';
     var md = document.querySelector('meta[name="description"]');
     if (!md) { md = document.createElement('meta'); md.name = 'description'; document.head.appendChild(md); }
     md.content = 'Canamo es una fábrica de calzado en Mataderos (CABA) desde 2020: 4 personas, unos 200 pares por mes hechos a mano. Mirá cómo hacemos un borcego, paso a paso.';
