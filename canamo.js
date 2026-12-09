@@ -921,7 +921,7 @@
       'que-zapatos-usar-en-las-fiestas-de-fin-de-ano-guia-para-hombre': {
         fecha: '2026-12-09',
         productos: { tras: /nuestros zapatos para las fiestas/i, lista: ['/zapatos/zapato-nazare-negro', '/zapatos/zapato-nazare-negro-base-negra-acordonado',
-          '/zapatos/zapato-nazare-marron-chocolate', '/zapatos/nazare-chocolate-tornasolado', '/zapatos/zapato-holbox-marron',
+          '/zapatos/zapato-nazare-marron-chocolate', '/zapatos/zapato-holbox-marron',
           '/zapatos/zapatos-botita-tolhuin-acordonado-negro', '/zapatos/zapatos-botita-tolhuin-acordonado-marron',
           '/accesorios/cinturon-negro-cuero-vacuno', '/accesorios/cinturon-marron-cuero-vacuno-chocolate-p4'] },
         fotos: [
@@ -930,7 +930,7 @@
             ['https://hagenbuchgabriel-byte.github.io/canamo-tienda/look-de-fiesta-de-noche-hombre-nazare-negro.jpg', 'Look de fiesta de noche de hombre, total black con Zapato Nazare negro']] },
           { tras: /cómo combinar zapatos y cinturón/i, imgs: [['https://hagenbuchgabriel-byte.github.io/canamo-tienda/cinturon-negro-y-zapato-nazare-negro-hombre-navidad.jpg', 'Cinturón negro con Zapato Nazare negro: mismo color de cuero'],
             ['https://hagenbuchgabriel-byte.github.io/canamo-tienda/zapato-nazare-negro-con-pantalon-de-vestir.jpg', 'Zapato Nazare negro con pantalón de vestir'],
-            [I + '65f4d2c458c5bddfa0b5dcc829ff749df35c86b4f6f42a3cc30982930b9d9ef910140.jpg', 'Zapato Nazare chocolate tornasolado para fiestas']] },
+            [I + '88d7486c9f7f1611269e8ada5054415e39882ac384b1d50bfb2fcb1d8c6f64f610140.jpg', 'Zapato Nazare marrón chocolate con cinturón marrón']] },
           { tras: /zapato o botita/i, imgs: [[I + '31925740c115215e5555b0d1d5e6d3497b19759e48b67e334aeccbd3a70b4a8210140.jpg', 'Zapato Nazare negro con cordones'],
             [I + 'b7bc03fc9406fe14492d60e537c4a71bde1d574be6ca5905d18ad070ea862bd710140.jpg', 'Botita Tolhuin acordonada negra'],
             [I + '9d8db12c07edb8b467f540f748461ae143ca80210c7efb0bd72e95a39fae085710140.jpg', 'Zapato Holbox marrón']] }
