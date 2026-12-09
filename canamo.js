@@ -917,7 +917,26 @@
     var I = 'https://d22fxaf9t8d39k.cloudfront.net/';
     var BORCEGOS = ['/borcegos/borcego-tison-negro', '/borcegos/borcego-tison-roble', '/borcegos/borcego-tison-tostado',
       '/borcegos/borcego-tison-camel-edicion-limitada', '/borcegos/borcego-negro-milan-con-cierre', '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada'];
+    var GH = 'https://hagenbuchgabriel-byte.github.io/canamo-tienda/';
     return {
+      'mules-de-hombre-que-son-y-como-usarlas-este-verano': {
+        fecha: '2026-12-09',
+        productos: { tras: /nuestras mules/i, lista: ['/zapatillas/zueco-coco-color-suela', '/zapatillas/zueco-coco-negro', '/zapatillas/pancha-canamo-lona-tostado'] },
+        fotos: [
+          { tras: /sandalia o pantufla/i, imgs: [[GH + 'mules-de-hombre-zueco-coco-suela-vista-de-arriba.jpg', 'Mules de hombre: Zueco Coco color suela visto de arriba'],
+            [GH + 'mules-de-hombre-sin-talon-base-de-goma-eva.jpg', 'Mule de hombre sin talón con base de goma EVA'],
+            [GH + 'mules-de-hombre-hechas-en-la-fabrica-de-mataderos.jpg', 'Mules de hombre hechas en la fábrica Canamo de Mataderos']] },
+          { tras: /cómo usar mules/i, imgs: [[GH + 'mules-de-hombre-look-lino-pantalon-blanco.jpg', 'Look de lino: camisa clara, pantalón blanco y mules de hombre color suela'],
+            [GH + 'mules-de-hombre-con-jean-y-camisa.jpg', 'Mules de hombre con jean y camisa'],
+            [GH + 'mules-de-hombre-look-urbano-camisa-negra.jpg', 'Look urbano: camisa negra, jogger y mules de hombre']] },
+          { tras: /color suela o negro/i, imgs: [[GH + 'mules-de-hombre-caminando-por-la-ciudad.jpg', 'Mules de hombre color suela con jean, caminando por la ciudad'],
+            [GH + 'mules-de-hombre-color-negro-con-bermuda.jpg', 'Zueco Coco negro de hombre con bermuda']] }
+        ],
+        botones: [['/zapatillas/zueco-coco-color-suela', 'Zueco Coco Suela'], ['/zapatillas/zueco-coco-negro', 'Zueco Coco Negro'], ['/guia-de-talles', 'Guía de talles']],
+        seo: ['Mules de hombre: qué son y cómo usarlas este verano | Canamo',
+          'Mules de hombre (zuecos sin talón): qué son, en qué se diferencian de la sandalia, 5 looks de verano y qué talle pedir. Zueco Coco suela y negro, base EVA, hecho a mano en Mataderos.'],
+        titulo: 'Mules de hombre: qué son y cómo usarlas'
+      },
       'que-zapatos-usar-en-las-fiestas-de-fin-de-ano-guia-para-hombre': {
         fecha: '2026-12-09',
         productos: { tras: /nuestros zapatos para las fiestas/i, lista: ['/zapatos/zapato-nazare-negro', '/zapatos/zapato-nazare-negro-base-negra-acordonado',
