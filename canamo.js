@@ -919,6 +919,22 @@
       '/borcegos/borcego-tison-camel-edicion-limitada', '/borcegos/borcego-negro-milan-con-cierre', '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada'];
     var GH = 'https://hagenbuchgabriel-byte.github.io/canamo-tienda/';
     return {
+      'cuero-sintetico-o-cuero-en-borcegos-ventajas-desventajas-y-cual-conviene': {
+        fecha: '2026-12-09',
+        productos: { tras: /nuestros borcegos de cuero sintético/i, lista: BORCEGOS },
+        fotos: [
+          { tras: /ventajas del cuero sintético/i, imgs: [[I + 'f38a9fd2e2d99fbe0dd654c0443ba1c04148f1cf5adb97ddd492017d391b6d9210140.png', 'Borcego Tison Negro de cuero sintético'],
+            [I + 'db07edb1f2946f9289c2b7a8eeb240c7debb6a9e442449ea6b1dd4a6b169c6a010140.jpg', 'Borcego Tison Roble de cuero sintético'],
+            [I + '65e6db848984bc1499212fd50bcb27bc249ccc9909b7ce4d965df1e54e56b21610140.jpg', 'Borcego Tison Camel de cuero sintético']] },
+          { tras: /cómo hacer que te duren/i, imgs: [[I + 'c9239521d47d1b6818fedbab70889a8c73859b85911347affc0364531296e90b10140.jpg', 'Borcegos de cuero sintético con jean'],
+            [I + '3ec355ea81c9de5a305786e54e3bfee7b0b225d76075d84b85bdfe48e6df7a7110140.jpg', 'Borcegos de cuero sintético con bermuda'],
+            [I + '3eaa56d4efc50280aff3939353cebaa0fd5bd0e3cc90371899a16556e77a216010140.jpg', 'Borcegos de cuero sintético en un look urbano']] }
+        ],
+        botones: [['/borcegos', 'Ver todos los borcegos'], ['/guia-de-talles', 'Guía de talles']],
+        seo: ['Cuero sintético o cuero: ventajas y desventajas en borcegos | Canamo',
+          'Cuero sintético vs. cuero vacuno: precio, peso, limpieza, si se banca la lluvia y cómo hacer que dure. Con qué material hacemos cada producto en nuestra fábrica de Mataderos.'],
+        titulo: 'Cuero sintético o cuero: ventajas y desventajas'
+      },
       'mules-de-hombre-que-son-y-como-usarlas-este-verano': {
         fecha: '2026-12-09',
         productos: { tras: /nuestras mules/i, lista: ['/zapatillas/zueco-coco-color-suela', '/zapatillas/zueco-coco-negro', '/zapatillas/pancha-canamo-lona-tostado'] },
