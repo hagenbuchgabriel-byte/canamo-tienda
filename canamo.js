@@ -235,11 +235,6 @@
               'Si tenés pie ancho, pedí un talle más.',
               '¿Dudás entre dos talles? Elegí el más grande.']
     },
-    zueco: {
-      titulo: 'Horma chica',
-      texto: ['Te recomendamos pedir un talle más del que usás habitualmente.',
-              'Ej.: si calzás 41, en este modelo pedí 42.']
-    },
     panchaJean: {
       titulo: 'Horma chica',
       texto: ['Si tenés pie ancho, pedí un talle más.',
@@ -252,13 +247,32 @@
     var z = p.replace('/zapatillas/', '');
     if (['zapatilla-dolce-negra-gamuza', 'zapatilla-canamo-estilo-urbano-blanca-gris',
          'dc-negra-cosida-zapatilla-urbana-base-negra'].indexOf(z) > -1) return HORMAS.normal;
-    if (/zueco/.test(z)) return HORMAS.zueco; // todos los zuecos (Coco y futuros colores)
+    if (/zueco/.test(z)) return HORMAS.normal; // zuecos: horma normal desde la tanda nueva (usuario, 10/12)
     if (z === 'pancha-azul-jean') return HORMAS.panchaJean;
     if (['pancha-canamo-lona-tostado', 'pancha-canamo-lona-negra'].indexOf(z) > -1) return HORMAS.panchaLona;
     if (['zapatillas-londres-blancas', 'londres-negra-cosida-zapatilla-urbana'].indexOf(z) > -1) return HORMAS.chica;
     if (['nautico-kansas-tostado', 'nautico-kansas-negro-gris-lona'].indexOf(z) > -1) return HORMAS.angosta;
     return null;
   }
+
+  // Junto al boton de compra (10/12): la horma arriba de los talles y envio/cambios debajo del boton.
+  // Antes estaba todo debajo de "Combina con" y la gente elegia el talle sin leerlo.
+  try {
+    var hc = hormaDe(path);
+    var tl = [].slice.call(form.querySelectorAll('.product-vip__attribute-name')).filter(function (x) { return x.textContent.trim() === 'Talle'; })[0];
+    if (hc && tl && !document.querySelector('.cx-hc')) {
+      var corto = hc.texto[0].split(' Ej.:')[0];
+      tl.insertAdjacentHTML('afterend', '<p class="cx-hc" style="margin:-4px 0 10px;font-size:14px;line-height:1.4">👟 <b>' + hc.titulo + ':</b> ' + corto +
+        ' <a href="/guia-de-talles" style="text-decoration:underline">Medidas en cm</a></p>');
+    }
+    var comprar = [].slice.call(form.querySelectorAll('button')).filter(function (x) { return /agregar al carrito/i.test(x.textContent); })[0];
+    if (comprar && !document.querySelector('.cx-confianza')) {
+      comprar.insertAdjacentHTML('afterend', '<div class="cx-confianza" style="margin-top:12px;font-size:14px;line-height:1.45;background:#f6f1ea;border-radius:10px;padding:10px 14px;text-align:left">' +
+        '<div>🚚 <b>Envíos a todo el país.</b> Lo preparamos en 2 a 8 días hábiles y te avisamos por WhatsApp.</div>' +
+        '<div style="margin-top:4px">🔁 <b>Cambios en 10 días</b> si no te queda.</div>' +
+        '<div style="margin-top:4px">📍 O retiralo en nuestra fábrica de Mataderos.</div></div>');
+    }
+  } catch (e) {}
 
   // Tipo de horma, Entregas y Cambios: debajo de "Calcula el costo de envio"
   var envio = document.getElementById('shipment_cost-form');
@@ -1128,7 +1142,7 @@
         ],
         botones: [['/zapatillas/zueco-coco-color-suela', 'Zueco Coco Suela'], ['/zapatillas/zueco-coco-negro', 'Zueco Coco Negro'], ['/guia-de-talles', 'Guía de talles']],
         seo: ['Zuecos de hombre: cómo elegirlos, qué talle pedir y cómo combinarlos | Canamo',
-          'Zueco Coco de hombre en color suela y negro, hecho a mano en Mataderos: microfibra sintética, base de goma EVA y talles 39 al 45 (horma chica, pedí un talle más). Cómo combinarlo.'],
+          'Zueco Coco de hombre en color suela y negro, hecho a mano en Mataderos: microfibra sintética, base de goma EVA y talles 39 al 45 (horma normal: pedí tu talle habitual). Cómo combinarlo.'],
         titulo: 'Zuecos de hombre: cómo elegirlos y combinarlos'
       },
       'panchas-de-hombre-para-el-verano-cual-elegir-talles-y-como-combinarlas': {
