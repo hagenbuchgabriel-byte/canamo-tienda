@@ -929,6 +929,27 @@
       '/borcegos/borcego-tison-camel-edicion-limitada', '/borcegos/borcego-negro-milan-con-cierre', '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada'];
     var GH = 'https://hagenbuchgabriel-byte.github.io/canamo-tienda/';
     return {
+      'calzado-de-hombre-para-el-verano-que-usar-cuando-hace-calor': {
+        fecha: '2026-12-10',
+        productos: { tras: /nuestro calzado de verano/i, lista: ['/zapatillas/zueco-coco-color-suela', '/zapatillas/zueco-coco-negro',
+          '/zapatillas/pancha-canamo-lona-tostado', '/zapatillas/pancha-canamo-lona-negra',
+          '/zapatillas/zapatillas-londres-blancas', '/zapatillas/dc-negra-cosida-zapatilla-urbana-base-negra'] },
+        fotos: [
+          { tras: /zuecos de hombre \(mules\)/i, imgs: [[I + 'bb2dc69210585030d4e45bcbd084362a3365553b965fd0da044b521f7d22bf8f10140.jpg', 'Zueco Coco color suela con camisa de lino y pantalón blanco'],
+            [I + '90abd8a72fd29cc363328f921525ce60971be6d744b39ec84ce4de258380ad0610140.jpg', 'Zueco de hombre color suela con jean, caminando por la ciudad'],
+            [I + '61c710b924ff91cef5fb95bea9cc2c9fe3459e9ff3d6c3214622bc8b6c9ec39c10140.jpg', 'Zueco Coco color suela de hombre, sin talón y con base de goma EVA']] },
+          { tras: /panchas de lona: livianas/i, imgs: [[I + '3d00d99ecdf00fd6e01c95a2c51dc18cad405c47eda6c332f3ab610d05d0b4ea10140.jpg', 'Pancha de lona tostado de hombre con jogger'],
+            [I + 'ba72b1fda57d31c664cbe0b4933c8ba4d374788f7cc7f6d0754faca5bd12ef4810140.jpg', 'Pancha de hombre con chino beige y sweater'],
+            [I + '63dad3a3f2a5c2efed47630cd8ac22a7cfff3a4b363c5d673a97a21394c7a02b10140.jpg', 'Pancha Canamo de lona color tostado']] },
+          { tras: /zapatillas urbanas: para caminar/i, imgs: [[I + '6c8273f4f4e12bddc0c6d08b7f61e768590eb45ba3ba734e963ff7887a206d4d10140.png', 'Zapatilla DC Negra de hombre con bermuda beige'],
+            [I + 'd038310355a990cadc296bd7306b884ec48eba1a5904bc429d89f45a4d2bc7f410140.png', 'Zapatilla Londres blanca de hombre con pantalón negro'],
+            [I + '622e8237181d582df15e27a9c2313137ced34a7ba4f9f893d59fbccd3705094c10140.png', 'Zapatilla DC Negra cosida con jean oscuro']] }
+        ],
+        botones: [['/zapatillas/zueco-coco-color-suela', 'Zueco Coco Suela'], ['/zapatillas', 'Ver zuecos, panchas y zapatillas'], ['/guia-de-talles', 'Guía de talles']],
+        seo: ['Calzado de hombre para el verano: qué usar cuando hace calor | Canamo',
+          'Qué calzado de hombre usar en verano: zuecos (mules), panchas de lona y zapatillas urbanas livianas. Cuál elegir según el plan, cómo cuidarlo y talles del 39 al 45. Hecho en Mataderos.'],
+        titulo: 'Calzado de hombre para el verano: qué usar'
+      },
       'cuero-sintetico-o-cuero-en-borcegos-ventajas-desventajas-y-cual-conviene': {
         fecha: '2026-12-09',
         productos: { tras: /nuestros borcegos de cuero sintético/i, lista: BORCEGOS },
