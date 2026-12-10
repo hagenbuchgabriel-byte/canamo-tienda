@@ -45,26 +45,58 @@
      /borcegos el Tison Negro (el mas vendido) quedaba 8.o, detras de collares y un pendulo. Aca se ponen
      primero los mas vendidos (export de ventas) y los accesorios al final. Revisar con cada export mensual. */
   function ordenCategoria() {
+    // Ventas: export del 9/12 (nov. completo + 1-9/12). Zapatos: tornasolado al final (decision del usuario).
     var ORDEN = {
       '/borcegos': ['borcego-tison-negro', 'borcego-tison-camel', 'borcego-tison-roble', 'borcego-tison-tostado',
-        'borcego-negro-milan', 'borcego-negro-moto']
+        'borcego-negro-milan', 'borcego-negro-moto'],
+      '/zapatillas': ['zueco-coco-color-suela', 'pancha-canamo-lona-tostado', 'zueco-coco-negro', 'pancha-canamo-lona-negra',
+        'dc-negra-cosida', 'zapatilla-dolce-negra', 'zapatillas-londres-blancas'],
+      '/zapatos': ['zapato-nazare-negro', 'zapato-nazare-negro-base-negra', 'zapatos-botita-tolhuin-acordonado-negro',
+        'zapato-nazare-marron-chocolate', 'zapatos-botita-tolhuin-acordonado-marron', 'zapato-holbox-marron']
     };
+    var ULTIMOS = /tornasolado/;
     var lista = ORDEN[location.pathname.replace(/\/$/, '')];
     if (!lista) return;
     var grid = document.querySelector('.products-feed__products');
     if (!grid) return;
-    var items = [].slice.call(grid.children).filter(function (el) { return el.classList.contains('products-feed__product'); });
     var puesto = function (el) {
       var a = el.querySelector('a[href]');
       var h = a ? a.getAttribute('href') : '';
-      for (var i = 0; i < lista.length; i++) if (h.indexOf(lista[i]) > -1) return i;
-      return /\/accesorios\//.test(h) ? 1000 : 500; // lo que no esta en la lista va despues; accesorios al final
+      var slug = h.replace(/[?#].*$/, '').replace(/\/$/, '').split('/').pop();
+      var i;
+      for (i = 0; i < lista.length; i++) if (slug === lista[i]) return i;        // primero exacto
+      var mejor = -1;                                                                // despues por comienzo (el mas largo)
+      for (i = 0; i < lista.length; i++) if (slug.indexOf(lista[i]) === 0 && (mejor < 0 || lista[i].length > lista[mejor].length)) mejor = i;
+      if (mejor > -1) return mejor;
+      if (/\/accesorios\//.test(h)) return 1000;                                     // accesorios al final
+      return ULTIMOS.test(slug) ? 900 : 500;                                        // el resto en el medio
     };
-    items.map(function (el, i) { return { el: el, p: puesto(el), i: i }; })
-      .sort(function (x, y) { return x.p - y.p || x.i - y.i; })
-      .forEach(function (o) { grid.appendChild(o.el); });
-    try { if (window.UIkit && UIkit.update) UIkit.update(grid); } catch (e) {}
-    window.dispatchEvent(new Event('resize'));
+    var ordenar = function () {
+      var items = [].slice.call(grid.children).filter(function (el) { return el.classList.contains('products-feed__product'); });
+      items.map(function (el, i) { return { el: el, p: puesto(el), i: i }; })
+        .sort(function (x, y) { return x.p - y.p || x.i - y.i; })
+        .forEach(function (o) { grid.appendChild(o.el); });
+      try { if (window.UIkit && UIkit.update) UIkit.update(grid); } catch (e) {}
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Si hay "ver mas" (Zapatillas muestra 12 y las panchas quedaban escondidas), cargar todo y despues ordenar
+    var vueltas = 0;
+    var cargar = function () {
+      var b = document.getElementById('products_feed-btn');
+      if (b && b.offsetParent !== null && vueltas < 6) {
+        var antes = grid.children.length;
+        vueltas++;
+        b.click();
+        var t = 0, espera = setInterval(function () {
+          t++;
+          if (grid.children.length > antes || t > 30) { clearInterval(espera); setTimeout(cargar, 150); }
+        }, 100);
+      } else {
+        ordenar();
+      }
+    };
+    ordenar();
+    cargar();
   }
 
   /* Listado del blog: la portada (960x600) se veia con alto fijo y recortada (sin cabezas ni zapatos). Se muestra entera. */
