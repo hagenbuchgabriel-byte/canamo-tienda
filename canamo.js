@@ -141,7 +141,7 @@
     if (desc.classList.contains('uk-visible@m')) s.caja.classList.add('uk-visible@m');
     desc.parentNode.insertBefore(s.caja, desc);
     s.contenido.appendChild(desc);
-    var g = guiaBlog();
+    var g = guiaBlog(desc);
     if (g) desc.insertAdjacentHTML('beforeend', g);
   });
 
@@ -916,7 +916,7 @@
   /* Para una nota nueva: agregar su direccion en NOTAS.                 */
   /* ------------------------------------------------------------------ */
   // Link desde el producto a su nota del blog (al final de la descripcion)
-  function guiaBlog() {
+  function guiaBlog(desc) {
     var p = location.pathname, N = [
       [/zueco/, 'zuecos-de-hombre-como-elegirlos-que-talle-pedir-y-como-combinarlos', 'Zuecos de hombre: cómo elegirlos, qué talle pedir y cómo combinarlos'],
       [/pancha|nautico-kansas/, 'panchas-de-hombre-para-el-verano-cual-elegir-talles-y-como-combinarlas', 'Panchas de hombre para el verano: cuál elegir, talles y cómo combinarlas'],
@@ -925,7 +925,8 @@
       [/tison-negro/, 'borcegos-negros-de-hombre-tison-o-milan-cual-elegir-y-como-usarlos', 'Borcegos negros de hombre: Tison o Milan, cuál elegir'],
       [/tison-(roble|tostado|camel)/, 'borcegos-marrones-y-camel-para-hombre-roble-tostado-o-camel-cual-elegir', 'Borcegos marrones y camel: Roble, Tostado o Camel, cuál elegir']
     ];
-    var caja = function (n) { return '<p style="margin-top:14px;padding:10px 14px;background:#f6f1ea;border-radius:10px">📖 Leé nuestra guía: <a href="/blog/' + n[1] + '" style="font-weight:600;text-decoration:underline">' + n[2] + '</a></p>'; };
+    var caja = function (n) { if (desc && desc.querySelector('a[href*="' + n[1] + '"]')) return ''; // ya esta en el texto del panel
+      return '<p style="margin-top:14px;padding:10px 14px;background:#f6f1ea;border-radius:10px">📖 Leé nuestra guía: <a href="/blog/' + n[1] + '" style="font-weight:600;text-decoration:underline">' + n[2] + '</a></p>'; };
     var html = '';
     for (var i = 0; i < N.length; i++) {
       if (N[i][0].test(p)) { html = caja(N[i]); break; }
