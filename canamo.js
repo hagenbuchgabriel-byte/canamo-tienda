@@ -501,6 +501,15 @@
       'Pulsera de piedra volcánica natural, simple y combinable para todos los días. Por tradición se asocia con la protección. Medidas de 16, 18 y 20 cm.' + ENV];
     SEO[A + 'pulsera-piedra-de-la-luna'] = ['Pulsera de piedra de la luna natural, 16 a 20 cm | Canamo',
       'Pulsera de piedra de la luna natural, de brillo suave, para uso diario o para regalar. Medidas de 16, 18 y 20 cm.' + ENV];
+    // 10/12: los 4 mas vendidos de diciembre (el nombre del producto no se toca: cambiaria la URL)
+    SEO['/zapatillas/zueco-coco-color-suela'] = ['Zueco de hombre color suela (mule) Zueco Coco | Canamo',
+      'Zueco de hombre tipo mule, color suela, sin talón y con base de goma EVA ultraliviana. Hecho a mano en Mataderos, talles del 39 al 45 con medidas en cm.' + ENV];
+    SEO['/borcegos/borcego-tison-negro'] = ['Borcego negro de hombre Tison, con cordones | Canamo',
+      'Borcego negro de hombre con cordones y caña alta, de cuero sintético, hecho a mano en Mataderos. Talles del 35 al 46 con medidas en cm.' + ENV];
+    SEO['/borcegos/borcego-tison-camel-edicion-limitada'] = ['Borcego camel de hombre Tison, edición limitada | Canamo',
+      'Borcego camel de hombre con cordones, interior acolchado y suela de alta resistencia, de cuero sintético. Hecho a mano en Mataderos, talles del 35 al 46.' + ENV];
+    SEO['/zapatillas/pancha-canamo-lona-tostado'] = ['Pancha de hombre de lona color tostado | Canamo',
+      'Pancha de hombre de lona tostado, sin cordones y ultraliviana, con base de Spanzor y EVA. Hecha a mano en Mataderos, talles del 39 al 45 con medidas en cm.' + ENV];
     // Pagina de todos los productos (Search Console 8/12: 645 impresiones con titulo generico)
     SEO['/productos'] = ['Calzado de hombre de fábrica: borcegos, zapatos y zuecos | Canamo',
       'Todos los productos de Canamo, fábrica de calzado en Mataderos: borcegos de hombre Tison, Milan y MOTO, zapatos Nazare y Tolhuin, zuecos, panchas y cinturones de cuero.' + ENV];
