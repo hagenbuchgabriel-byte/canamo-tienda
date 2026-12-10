@@ -41,6 +41,32 @@
     canamo();
   }
 
+  /* Orden de productos en las categorias (10/12). Empretienda ordena "del mas nuevo al mas viejo" y en
+     /borcegos el Tison Negro (el mas vendido) quedaba 8.o, detras de collares y un pendulo. Aca se ponen
+     primero los mas vendidos (export de ventas) y los accesorios al final. Revisar con cada export mensual. */
+  function ordenCategoria() {
+    var ORDEN = {
+      '/borcegos': ['borcego-tison-negro', 'borcego-tison-camel', 'borcego-tison-roble', 'borcego-tison-tostado',
+        'borcego-negro-milan', 'borcego-negro-moto']
+    };
+    var lista = ORDEN[location.pathname.replace(/\/$/, '')];
+    if (!lista) return;
+    var grid = document.querySelector('.products-feed__products');
+    if (!grid) return;
+    var items = [].slice.call(grid.children).filter(function (el) { return el.classList.contains('products-feed__product'); });
+    var puesto = function (el) {
+      var a = el.querySelector('a[href]');
+      var h = a ? a.getAttribute('href') : '';
+      for (var i = 0; i < lista.length; i++) if (h.indexOf(lista[i]) > -1) return i;
+      return /\/accesorios\//.test(h) ? 1000 : 500; // lo que no esta en la lista va despues; accesorios al final
+    };
+    items.map(function (el, i) { return { el: el, p: puesto(el), i: i }; })
+      .sort(function (x, y) { return x.p - y.p || x.i - y.i; })
+      .forEach(function (o) { grid.appendChild(o.el); });
+    try { if (window.UIkit && UIkit.update) UIkit.update(grid); } catch (e) {}
+    window.dispatchEvent(new Event('resize'));
+  }
+
   /* Listado del blog: la portada (960x600) se veia con alto fijo y recortada (sin cabezas ni zapatos). Se muestra entera. */
   function portadasBlog() {
     var st = document.createElement('style');
@@ -50,6 +76,7 @@
 
   function canamo() {
   try { portadasBlog(); } catch (e) {}
+  try { ordenCategoria(); } catch (e) {}
   try { medirCompra(); } catch (e) {}
   try { avisarCompraWeb(); } catch (e) {}
   try { textosCategoria(); } catch (e) {}
