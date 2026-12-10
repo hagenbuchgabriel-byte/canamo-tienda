@@ -97,7 +97,9 @@
     '#shipment_cost-form input{border-radius:6px 0 0 6px!important}#shipment_cost-form button{border-radius:0 6px 6px 0!important}',
     /* Celular: Descripcion pegada a Tipo de horma/Entregas/Cambios, sin doble linea ni hueco */
     '@media(max-width:959px){[class~="uk-hidden@m"]:has(>.cxd){margin-top:0!important}[class~="uk-hidden@m"]>.cxd{border-top:0}}',
-    '.cxw p{margin:0 0 10px}'
+    '.cxw p{margin:0 0 10px}',
+    /* Listado del blog: la portada (960x600) se veia con alto fijo y recortada (sin cabezas ni zapatos). Se muestra entera. */
+    '.blog-articles__article-image{height:auto!important;max-height:none!important;aspect-ratio:960/600;object-fit:contain!important;background:#f4efe8}'
   ].join('');
   var st = document.createElement('style');
   st.textContent = css;
