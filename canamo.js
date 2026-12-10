@@ -925,10 +925,14 @@
       [/tison-negro/, 'borcegos-negros-de-hombre-tison-o-milan-cual-elegir-y-como-usarlos', 'Borcegos negros de hombre: Tison o Milan, cuál elegir'],
       [/tison-(roble|tostado|camel)/, 'borcegos-marrones-y-camel-para-hombre-roble-tostado-o-camel-cual-elegir', 'Borcegos marrones y camel: Roble, Tostado o Camel, cuál elegir']
     ];
+    var caja = function (n) { return '<p style="margin-top:14px;padding:10px 14px;background:#f6f1ea;border-radius:10px">📖 Leé nuestra guía: <a href="/blog/' + n[1] + '" style="font-weight:600;text-decoration:underline">' + n[2] + '</a></p>'; };
+    var html = '';
     for (var i = 0; i < N.length; i++) {
-      if (N[i][0].test(p)) return '<p style="margin-top:14px;padding:10px 14px;background:#f6f1ea;border-radius:10px">📖 Leé nuestra guía: <a href="/blog/' + N[i][1] + '" style="font-weight:600;text-decoration:underline">' + N[i][2] + '</a></p>';
+      if (N[i][0].test(p)) { html = caja(N[i]); break; }
     }
-    return '';
+    // Calzado de verano: segunda guia (nota 16)
+    if (/zueco|pancha|londres|dc-negra/.test(p)) html += caja([0, 'calzado-de-hombre-para-el-verano-que-usar-cuando-hace-calor', 'Calzado de hombre para el verano: qué usar cuando hace calor']);
+    return html;
   }
 
   function notasBlog() {
