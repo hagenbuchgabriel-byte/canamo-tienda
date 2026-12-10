@@ -259,12 +259,16 @@
   // Antes estaba todo debajo de "Combina con" y la gente elegia el talle sin leerlo.
   try {
     var hc = hormaDe(path);
-    var tl = [].slice.call(form.querySelectorAll('.product-vip__attribute-name')).filter(function (x) { return x.textContent.trim() === 'Talle'; })[0];
-    if (hc && tl && !document.querySelector('.cx-hc')) {
-      var corto = hc.texto[0].split(' Ej.:')[0];
-      tl.insertAdjacentHTML('afterend', '<p class="cx-hc" style="margin:-4px 0 10px;font-size:14px;line-height:1.4">👟 <b>' + hc.titulo + ':</b> ' + corto +
+    // Empretienda vuelve a dibujar los talles despues de cargar: se re-agrega si desaparece
+    var ponerHorma = function () {
+      if (!hc || document.querySelector('.cx-hc')) return;
+      var tl = [].slice.call(document.querySelectorAll('.product-vip__attribute-name')).filter(function (x) { return x.textContent.trim() === 'Talle'; })[0];
+      if (!tl) return;
+      tl.insertAdjacentHTML('afterend', '<p class="cx-hc" style="margin:-4px 0 10px;font-size:14px;line-height:1.4">👟 <b>' + hc.titulo + ':</b> ' + hc.texto[0].split(' Ej.:')[0] +
         ' <a href="/guia-de-talles" style="text-decoration:underline">Medidas en cm</a></p>');
-    }
+    };
+    ponerHorma();
+    if (hc && window.MutationObserver) new MutationObserver(ponerHorma).observe(form, { childList: true, subtree: true });
     var comprar = [].slice.call(form.querySelectorAll('button')).filter(function (x) { return /agregar al carrito/i.test(x.textContent); })[0];
     if (comprar && !document.querySelector('.cx-confianza')) {
       comprar.insertAdjacentHTML('afterend', '<div class="cx-confianza" style="margin-top:12px;font-size:14px;line-height:1.45;background:#f6f1ea;border-radius:10px;padding:10px 14px;text-align:left">' +
