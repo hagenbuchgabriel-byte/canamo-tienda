@@ -43,6 +43,7 @@
 
   function canamo() {
   try { medirCompra(); } catch (e) {}
+  try { avisarCompraWeb(); } catch (e) {}
   try { textosCategoria(); } catch (e) {}
   try { seoProducto(); } catch (e) {}
   try { datosEmpresa(); } catch (e) {}
@@ -2092,6 +2093,39 @@
       event: 'compra_confirmada',
       ecommerce: { transaction_id: id, value: Number(order.amount), currency: 'ARS', items: items }
     });
+  }
+
+  // Aviso de compra (10/12): desde el 9/12 el mail de Empretienda ya no trae el mail del comprador.
+  // En la pagina /order mandamos pedido + mail + productos al script de Google de la tienda, que recien
+  // le escribe al cliente cuando llega el mail real de Empretienda con ese pedido y el mismo total.
+  function avisarCompraWeb() {
+    if (location.pathname.replace(/\/$/, '') !== '/order') return;
+    if (typeof order === 'undefined' || !order || !order.number) return;
+    if (typeof customer === 'undefined' || !customer || !customer.email) return;
+    var estado = (new URLSearchParams(location.search).get('order_status') || '').toLowerCase();
+    if (/rejected|failure|cancel/.test(estado)) return;
+    var id = String(order.number);
+    try { if (localStorage.getItem('cx_aviso_' + id)) return; } catch (e) {}
+    var items = [];
+    if (typeof carrito !== 'undefined' && carrito && carrito.productos) {
+      Object.keys(carrito.productos).forEach(function (k) {
+        var p = carrito.productos[k], talle = '';
+        Object.keys(p.info_atributos || {}).forEach(function (a) {
+          var at = p.info_atributos[a];
+          if (at && /talle/i.test(at.at_nombre)) talle = String(at.vat_valor);
+        });
+        items.push({ cant: Number(p.cantidad) || 1, nombre: p.nombre, talle: talle });
+      });
+    }
+    var datos = JSON.stringify({
+      orden: id, email: customer.email, nombre: (order.contact && order.contact.name) || '',
+      items: items, total: Number(order.amount) || 0, estado: estado
+    });
+    var url = 'https://script.google.com/macros/s/AKfycbx-OyRKzEpR6pWfpxR78Is63VXZh6cocYi7dKDsaveS4JfsvuIHFHfat5ahkCqBcE6NKQ/exec';
+    var ok = false;
+    try { ok = navigator.sendBeacon(url, new Blob([datos], { type: 'text/plain' })); } catch (e) {}
+    if (!ok) { try { fetch(url, { method: 'POST', mode: 'no-cors', body: datos }); ok = true; } catch (e) {} }
+    try { if (ok) localStorage.setItem('cx_aviso_' + id, '1'); } catch (e) {}
   }
 
   /* ------------------------------------------------------------------ */
