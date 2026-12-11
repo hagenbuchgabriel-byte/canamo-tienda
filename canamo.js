@@ -111,6 +111,7 @@
   try { ordenCategoria(); } catch (e) {}
   try { medirCompra(); } catch (e) {}
   try { avisarCompraWeb(); } catch (e) {}
+  try { avisarCheckout(); } catch (e) {}
   try { textosCategoria(); } catch (e) {}
   try { seoProducto(); } catch (e) {}
   try { datosEmpresa(); } catch (e) {}
@@ -2209,6 +2210,55 @@
   // Aviso de compra (10/12): desde el 9/12 el mail de Empretienda ya no trae el mail del comprador.
   // En la pagina /order mandamos pedido + mail + productos al script de Google de la tienda, que recien
   // le escribe al cliente cuando llega el mail real de Empretienda con ese pedido y el mismo total.
+  // Aviso de compra, parte 2 (11/12): quien paga con Mercado Pago muchas veces no vuelve a /order y su mail
+  // no llegaba al script (ej. #34599 y #34600). Ahora, en /checkout, cuando toca "Pagar" mandamos mail +
+  // productos al script. El script lo usa SOLO si llega el mail de Empretienda con los mismos productos y
+  // ese mail no encuentra el pedido en /order. No cambia nada de la compra: solo mira lo que se envia.
+  function avisarCheckout() {
+    if (location.pathname.replace(/\/$/, '') !== '/checkout' || !window.fetch || window.__cxCk) return;
+    window.__cxCk = 1;
+    var URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbx-OyRKzEpR6pWfpxR78Is63VXZh6cocYi7dKDsaveS4JfsvuIHFHfat5ahkCqBcE6NKQ/exec';
+    var orig = window.fetch, carro = null;
+    var leerCarro = function () {
+      orig('/v4/cart?source=checkout', { credentials: 'same-origin' }).then(function (r) { return r.json(); })
+        .then(function (r) { if (r && r.data && r.data.productos) carro = r.data; }).catch(function () {});
+    };
+    leerCarro();
+    var mandar = function (d) {
+      var datos = JSON.stringify(d), ok = false;
+      try { ok = navigator.sendBeacon(URL_SCRIPT, new Blob([datos], { type: 'text/plain' })); } catch (e) {}
+      if (!ok) { try { orig(URL_SCRIPT, { method: 'POST', mode: 'no-cors', body: datos, keepalive: true }); } catch (e) {} }
+    };
+    window.fetch = function (url, opc) {
+      var p = orig.apply(this, arguments);
+      try {
+        if (String(url).indexOf('/v4/cart/checkout/order') > -1 && opc && opc.body) {
+          var b = JSON.parse(opc.body), c = b.contact || {};
+          var items = [], subtotal = 0;
+          if (carro) Object.keys(carro.productos).forEach(function (k) {
+            var pr = carro.productos[k], talle = '';
+            Object.keys(pr.info_atributos || {}).forEach(function (a) {
+              var at = pr.info_atributos[a];
+              if (at && /talle/i.test(at.at_nombre)) talle = String(at.vat_valor);
+            });
+            items.push({ cant: Number(pr.cantidad) || 1, nombre: pr.nombre, talle: talle });
+            subtotal += (Number(pr.precio_unitario) || 0) * (Number(pr.cantidad) || 1);
+          });
+          if (c.email && items.length) {
+            var base = { tipo: 'checkout', email: c.email, nombre: [c.name, c.surname].filter(Boolean).join(' '), items: items, total: subtotal };
+            mandar(base);
+            // Si la respuesta trae el numero de pedido, se manda tambien (asi se busca directo por numero)
+            p.then(function (r) { return r.clone().json(); }).then(function (t) {
+              var txt = JSON.stringify((t && t.data) || {}), m = txt.match(/"(?:order|orden|order_number|number|numero|order_id|id_orden)"\s*:\s*"?(\d{5,7})/i);
+              if (m) { base.orden = m[1]; mandar(base); }
+            }).catch(function () {});
+          }
+        }
+      } catch (e) {}
+      return p;
+    };
+  }
+
   function avisarCompraWeb() {
     if (location.pathname.replace(/\/$/, '') !== '/order') return;
     if (typeof order === 'undefined' || !order || !order.number) return;
