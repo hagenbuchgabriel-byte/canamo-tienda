@@ -2215,6 +2215,15 @@
   // productos al script. El script lo usa SOLO si llega el mail de Empretienda con los mismos productos y
   // ese mail no encuentra el pedido en /order. No cambia nada de la compra: solo mira lo que se envia.
   function avisarCheckout() {
+    // En cada ficha: guarda id -> direccion del producto (el carrito solo trae el id; el mail necesita el link)
+    try {
+      var idp = document.querySelector('#add_to_cart-form input[name=product]');
+      if (idp && idp.value) {
+        var mapa = JSON.parse(localStorage.getItem('cx_urls') || '{}');
+        mapa[idp.value] = location.pathname.replace(/\/$/, '');
+        localStorage.setItem('cx_urls', JSON.stringify(mapa));
+      }
+    } catch (e) {}
     if (location.pathname.replace(/\/$/, '') !== '/checkout' || !window.fetch || window.__cxCk) return;
     window.__cxCk = 1;
     var URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbx-OyRKzEpR6pWfpxR78Is63VXZh6cocYi7dKDsaveS4JfsvuIHFHfat5ahkCqBcE6NKQ/exec';
@@ -2229,9 +2238,31 @@
       try { ok = navigator.sendBeacon(URL_SCRIPT, new Blob([datos], { type: 'text/plain' })); } catch (e) {}
       if (!ok) { try { orig(URL_SCRIPT, { method: 'POST', mode: 'no-cors', body: datos, keepalive: true }); } catch (e) {} }
     };
+    // Carrito abandonado (11/12): productos con precio, foto y link, para el mail de las 3 horas
+    var productosCarro = function () {
+      var urls = {};
+      try { urls = JSON.parse(localStorage.getItem('cx_urls') || '{}'); } catch (e) {}
+      return carro ? Object.keys(carro.productos).map(function (k) {
+        var pr = carro.productos[k], talle = '';
+        Object.keys(pr.info_atributos || {}).forEach(function (a) {
+          var at = pr.info_atributos[a];
+          if (at && /talle/i.test(at.at_nombre)) talle = String(at.vat_valor);
+        });
+        return { cant: Number(pr.cantidad) || 1, nombre: pr.nombre, talle: talle, precio: Number(pr.precio_unitario) || 0,
+          img: pr.img || '', url: urls[pr.id] || '' };
+      }) : [];
+    };
+    var mandarCarrito = function (email, marketing, nombre) {
+      var items = productosCarro();
+      if (email && items.length) mandar({ tipo: 'carrito', email: email, novedades: marketing ? 1 : 0, nombre: nombre || '', items: items });
+    };
     window.fetch = function (url, opc) {
       var p = orig.apply(this, arguments);
       try {
+        if (String(url).indexOf('/v4/cart/checkout/email') > -1 && opc && opc.body) {
+          var be = JSON.parse(opc.body);
+          mandarCarrito(be.email, be.marketing, '');
+        }
         if (String(url).indexOf('/v4/cart/checkout/order') > -1 && opc && opc.body) {
           var b = JSON.parse(opc.body), c = b.contact || {};
           var items = [], subtotal = 0;
@@ -2247,6 +2278,7 @@
           if (c.email && items.length) {
             var base = { tipo: 'checkout', email: c.email, nombre: [c.name, c.surname].filter(Boolean).join(' '), items: items, total: subtotal };
             mandar(base);
+            mandarCarrito(c.email, c.marketing, base.nombre);
             // Si la respuesta trae el numero de pedido, se manda tambien (asi se busca directo por numero)
             p.then(function (r) { return r.clone().json(); }).then(function (t) {
               var txt = JSON.stringify((t && t.data) || {}), m = txt.match(/"(?:order|orden|order_number|number|numero|order_id|id_orden)"\s*:\s*"?(\d{5,7})/i);
