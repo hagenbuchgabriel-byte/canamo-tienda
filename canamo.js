@@ -1424,6 +1424,18 @@
     if (primera) datos.image = primera.src;
     s.textContent = JSON.stringify(datos);
     document.head.appendChild(s);
+    // 12/12: preguntas frecuentes de la nota (H3 que terminan en "?" + su respuesta) como FAQPage, para Google y las IA
+    var faq = [];
+    c.querySelectorAll('h3').forEach(function (h) {
+      var r = h.nextElementSibling, q = h.textContent.trim();
+      if (/\?$/.test(q) && r && r.tagName === 'P') faq.push({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: r.textContent.trim() } });
+    });
+    if (faq.length) {
+      var f = document.createElement('script');
+      f.type = 'application/ld+json';
+      f.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq });
+      document.head.appendChild(f);
+    }
   }
 
   /* ------------------------------------------------------------------ */
