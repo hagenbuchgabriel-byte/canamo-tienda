@@ -996,7 +996,8 @@
   // Link desde el producto a su nota del blog (al final de la descripcion)
   function guiaBlog(desc) {
     var p = location.pathname, N = [
-      [/zueco/, 'zuecos-de-hombre-como-elegirlos-que-talle-pedir-y-como-combinarlos', 'Zuecos de hombre: cómo elegirlos, qué talle pedir y cómo combinarlos'],
+      // 12/12: desde la ficha del zueco, la nota de compra (cómo calza, materiales, cambios); la de zuecos en general queda enlazada desde ahí
+      [/zueco/, 'zueco-coco-de-hombre-todo-lo-que-tenes-que-saber-antes-de-comprarlo', 'Zueco Coco de hombre: todo lo que tenés que saber antes de comprarlo'],
       [/pancha|nautico-kansas/, 'panchas-de-hombre-para-el-verano-cual-elegir-talles-y-como-combinarlas', 'Panchas de hombre para el verano: cuál elegir, talles y cómo combinarlas'],
       [/borcego-negro-moto/, 'borcegos-para-moto-como-elegir-uno-para-pasar-los-cambios', 'Borcegos para moto: cómo elegir uno para pasar los cambios'],
       [/milan/, 'borcegos-con-cierre-de-hombre-para-que-sirve-el-cierre-cual-elegir-y-que-talle-pedir', 'Borcegos con cierre de hombre: para qué sirve el cierre y qué talle pedir'],
@@ -1020,6 +1021,25 @@
       '/borcegos/borcego-tison-camel-edicion-limitada', '/borcegos/borcego-negro-milan-con-cierre', '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada'];
     var GH = 'https://hagenbuchgabriel-byte.github.io/canamo-tienda/';
     return {
+      'zueco-coco-de-hombre-todo-lo-que-tenes-que-saber-antes-de-comprarlo': {
+        fecha: '2026-12-12',
+        productos: { tras: /cómo comprarlo/i, lista: ['/zapatillas/zueco-coco-color-suela', '/zapatillas/zueco-coco-negro'] },
+        fotos: [
+          { tras: /de cerca/i, imgs: [[I + '61c710b924ff91cef5fb95bea9cc2c9fe3459e9ff3d6c3214622bc8b6c9ec39c10140.jpg', 'Zueco Coco de hombre color suela'],
+            [I + 'dbf395c587f32d092578f5607e3809b83a6aec82991b37bc50aee6df0cc02f3a10140.jpg', 'Zueco Coco de costado: base de goma EVA'],
+            [I + '0e7ec6ba8dc472d4f204493d9fdc024490a49b5fc0e01f8082cf384fd3845a3610140.jpg', 'Zueco Coco visto de arriba: plantilla anatómica']] },
+          { tras: /suela o negro/i, imgs: [[I + '90abd8a72fd29cc363328f921525ce60971be6d744b39ec84ce4de258380ad0610140.jpg', 'Zueco Coco color suela con jean'],
+            [I + '7ec8b0351e2a71442ab2c2f6d3af22125275e4c31eb630ca6ee1ddaf1306744710140.jpg', 'Zueco Coco negro de hombre'],
+            [I + '949b76e03df10d7b8cf8288f67d5bdfae2b779966b53dc6acf92207eb5fb591a10140.jpg', 'Zueco Coco negro con jean en la calle']] },
+          { tras: /con qué usarlo/i, imgs: [[I + 'bb2dc69210585030d4e45bcbd084362a3365553b965fd0da044b521f7d22bf8f10140.jpg', 'Zueco Coco suela con lino y pantalón blanco'],
+            [I + '9edbccae2b0957dc7a9128c46a5ec6b81af8e5c3bff89ac2df4830b0d270115b10140.jpg', 'Zueco Coco con jogger y camisa'],
+            [I + '2047814973b5a9576e4e776c152da0d9beb359eabb7312d9576de0be5051331c10140.jpg', 'Zueco Coco negro con short']] }
+        ],
+        botones: [['/zapatillas/zueco-coco-color-suela', 'Zueco Coco Suela'], ['/zapatillas/zueco-coco-negro', 'Zueco Coco Negro'], ['/guia-de-talles', 'Guía de talles']],
+        seo: ['Zueco Coco de hombre: cómo calza, materiales y qué talle pedir | Canamo',
+          'El zueco mule de hombre de Canamo, en color suela y negro: horma normal (pedí tu talle), microfibra sintética y base de goma EVA. Talles 39 al 45 con medidas en cm, envíos y cambios en 10 días.'],
+        titulo: 'Zueco Coco de hombre: lo que tenés que saber antes de comprarlo'
+      },
       'calzado-de-hombre-para-el-verano-que-usar-cuando-hace-calor': {
         fecha: '2026-12-10',
         productos: { tras: /nuestro calzado de verano/i, lista: ['/zapatillas/zueco-coco-color-suela', '/zapatillas/zueco-coco-negro',
@@ -1191,8 +1211,9 @@
             [I + '3eaa56d4efc50280aff3939353cebaa0fd5bd0e3cc90371899a16556e77a216010140.jpg', 'Look urbano']] }
         ],
         botones: [['/borcegos', 'Ver todos los borcegos'], ['/guia-de-talles', 'Guía de talles']],
-        seo: ['Borcegos de hombre: cómo elegir el tuyo (modelo, color y talle) | Canamo',
-          'Guía para elegir borcegos de hombre: Tison, Milan con cierre o MOTO, qué color va con todo y qué talle pedir. Hechos a mano en Mataderos, de cuero sintético.'],
+        // 12/12: pos. 6-7 para "borcegos hombre" con 0 clics -> título con lo que se busca al comprar (modelos, colores, talle, fotos)
+        seo: ['Borcegos de hombre: modelos, colores y qué talle pedir (con fotos)',
+          'Negros, marrones o camel; clásicos, con cierre o para moto: cómo elegir tu borcego de hombre y qué talle pedir en cm. Hechos en nuestra fábrica de Mataderos. Envíos a todo el país y cambios en 10 días.'],
         titulo: 'Borcegos de hombre: cómo elegir el tuyo'
       },
       'borcegos-negros-de-hombre-tison-o-milan-cual-elegir-y-como-usarlos': {
@@ -1207,6 +1228,9 @@
             [I + '7e695e26b1efffab5f339230b93ac2c1488cb3962cb19cd254ac658833f8e29410140.jpg', 'Con jean y sweater']] }
         ],
         botones: [['/borcegos', 'Ver todos los borcegos'], ['/guia-de-talles', 'Guía de talles']],
+        // 12/12: sin título SEO propio; pos. ~9 para "borcegos negros hombre"
+        seo: ['Borcegos negros de hombre: Tison o Milan con cierre, cuál elegir (con fotos)',
+          'Comparamos nuestros dos borcegos negros de hombre: Tison (clásico, con cordones) y Milan (con cierre). Diferencias, cómo calzan y cómo combinarlos.'],
         titulo: 'Borcegos negros: Tison o Milan, cuál elegir'
       },
       'borcegos-marrones-y-camel-para-hombre-roble-tostado-o-camel-cual-elegir': {
