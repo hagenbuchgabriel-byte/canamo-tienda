@@ -117,6 +117,7 @@
   try { datosEmpresa(); } catch (e) {}
   try { guiaTalles(); } catch (e) {}
   try { historia(); } catch (e) {}
+  try { finNavidad(); } catch (e) {}
   try { notaBlog(); } catch (e) {}
   try { opiniones(); } catch (e) {}
   try { enDatos(); } catch (e) {}
@@ -1152,7 +1153,8 @@
         ],
         botones: [['/borcegos', 'Ver borcegos'], ['/guia-de-talles', 'Guía de talles']],
         seo: ['Regalos de Navidad para hombre: borcegos, zuecos y más hechos a mano | Canamo',
-          'Ideas de regalo de Navidad para hombre: Borcego MOTO, Tison, Milan, zuecos, panchas y cinturones. Comprá hasta el 17/12, tarjeta o envoltorio navideño y cambio de talle en 10 días.'],
+          (pasoNavidad() ? 'Ideas de regalo para hombre: Borcego MOTO, Tison, Milan, zuecos, panchas y cinturones. Envíos a todo el país, retiro en Mataderos y cambio de talle en 10 días.'
+            : 'Ideas de regalo de Navidad para hombre: Borcego MOTO, Tison, Milan, zuecos, panchas y cinturones. Comprá hasta el 17/12, tarjeta o envoltorio navideño y cambio de talle en 10 días.')],
         titulo: 'Regalos de Navidad para hombre: qué calzado regalar'
       },
       'zuecos-de-hombre-como-elegirlos-que-talle-pedir-y-como-combinarlos': {
@@ -1861,12 +1863,41 @@
     }).catch(function () {});
   }
 
-  // Navidad 2026: banner en la home + aviso en categorias y productos, con link a la nota de regalos.
-  // Hasta el 17/12 (hora Argentina): "llega antes de Navidad". Del 18 al 24/12: retiro en el local. Desde el 25/12 no se muestra.
+  // Navidad 2026: hasta el 16/12 inclusive (hora Argentina) se promete "llega antes de Navidad".
+  // Desde el 17/12 (decisión del usuario, 14/12) no se promete más: vuelve el "2 a 8 días hábiles".
+  // ?finnav=1 en la URL fuerza el modo "después del 16" para probar.
+  function pasoNavidad() {
+    return Date.now() >= Date.UTC(2026, 11, 17, 3) || /[?&]finnav=1/.test(location.search);
+  }
+
+  // Desde el 17/12: en las notas del blog se cambian las frases que prometen llegada para Navidad.
+  // Corre antes de notaBlog() para que las preguntas frecuentes de Google salgan con el texto nuevo.
+  function finNavidad() {
+    if (!pasoNavidad() || location.pathname.indexOf('/blog/') !== 0) return;
+    var cambios = [
+      [/Para que llegue a tiempo,\s*<strong>\s*comprá hasta el 17 de diciembre\s*<\/strong>\s*\(una semana antes de Navidad\)\.?/i,
+        'Lo preparamos en <strong>2 a 8 días hábiles</strong> y después sale el envío a todo el país.'],
+      [/Para que llegue bien,\s*<strong>\s*comprá hasta el 17 de diciembre\s*<\/strong>\.?\s*/i, ''],
+      [/^\s*¿Llega antes de Navidad\?\s*$/i, '¿Cuánto tarda en llegar?'],
+      [/^\s*¿Llega para las fiestas\?\s*$/i, '¿Cuánto tarda en llegar?'],
+      [/^\s*¿Hasta cuándo puedo comprar para que llegue antes de Navidad\?\s*$/i, '¿Cuánto tarda en llegar?'],
+      [/Te recomendamos comprar hasta el 17 de diciembre, una semana antes de Navidad\./i,
+        'Lo preparamos en 2 a 8 días hábiles y después sale el envío a todo el país. Si estás en Buenos Aires, también podés retirarlo en nuestro local de Mataderos.'],
+      [/<strong>\s*Para Navidad:\s*<\/strong>\s*comprá hasta el 17 de diciembre\./i,
+        '<strong>Envíos:</strong> lo preparamos en 2 a 8 días hábiles y después sale el envío a todo el país.']
+    ];
+    var els = document.querySelectorAll('p, li, h2, h3');
+    for (var i = 0; i < els.length; i++) {
+      var h = els[i].innerHTML, n = h;
+      for (var j = 0; j < cambios.length; j++) n = n.replace(cambios[j][0], cambios[j][1]);
+      if (n !== h) els[i].innerHTML = n;
+    }
+  }
+
+  // Banner en la home + aviso en categorías y productos, con link a la nota de regalos (solo hasta el 16/12).
   function navidad() {
-    var ahora = Date.now();
-    if (ahora >= Date.UTC(2026, 11, 25, 3)) return;
-    var aTiempo = ahora < Date.UTC(2026, 11, 18, 3);
+    if (pasoNavidad()) return;
+    var aTiempo = true;
     var NOTA = '/blog/regalos-de-navidad-para-hombre-que-calzado-regalar-y-como-acertar-el-talle';
     var p = location.pathname.replace(/\/$/, '');
     var css = '.cx-nav{max-width:1100px;margin:10px auto 40px;padding:0 16px;font-family:inherit}' +
