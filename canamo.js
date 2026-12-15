@@ -1881,11 +1881,10 @@
     }).catch(function () {});
   }
 
-  // Navidad 2026: hasta el 16/12 inclusive (hora Argentina) se promete "llega antes de Navidad".
-  // Desde el 17/12 (decisión del usuario, 14/12) no se promete más: vuelve el "2 a 8 días hábiles".
-  // ?finnav=1 en la URL fuerza el modo "después del 16" para probar.
+  // Navidad 2026: desde el 15/12 (decisión del usuario: "no creo que llegue") ya no se promete
+  // "llega antes de Navidad": vuelve el "2 a 8 días hábiles". Banner y avisos apagados.
   function pasoNavidad() {
-    return Date.now() >= Date.UTC(2026, 11, 17, 3) || /[?&]finnav=1/.test(location.search);
+    return true;
   }
 
   // Desde el 17/12: en las notas del blog se cambian las frases que prometen llegada para Navidad.
