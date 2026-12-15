@@ -1013,6 +1013,8 @@
     }
     // Calzado de verano: segunda guia (nota 16)
     if (/zueco|pancha|londres|dc-negra/.test(p)) html += caja([0, 'calzado-de-hombre-para-el-verano-que-usar-cuando-hace-calor', 'Calzado de hombre para el verano: qué usar cuando hace calor']);
+    // Borcegos en verano (nota 18, 15/12): segunda guia en las fichas de borcegos
+    if (/^\/borcegos\//.test(p)) html += caja([0, 'borcegos-en-verano-se-pueden-usar-como-y-con-que-combinarlos', 'Borcegos en verano: ¿se pueden usar? Cómo y con qué combinarlos']);
     return html;
   }
 
@@ -1022,6 +1024,22 @@
       '/borcegos/borcego-tison-camel-edicion-limitada', '/borcegos/borcego-negro-milan-con-cierre', '/borcegos/borcego-negro-moto-para-moto-con-puntera-reforzada'];
     var GH = 'https://hagenbuchgabriel-byte.github.io/canamo-tienda/';
     return {
+      'borcegos-en-verano-se-pueden-usar-como-y-con-que-combinarlos': {
+        fecha: '2026-12-15',
+        productos: { tras: /nuestros borcegos para el verano/i, lista: BORCEGOS },
+        fotos: [
+          { tras: /con qué combinar borcegos en verano/i, imgs: [[GH + 'borcegos-en-verano-con-bermuda-y-medias-blancas.jpg', 'Borcegos en verano: borcego negro con bermuda y medias blancas'],
+            [GH + 'borcegos-en-verano-camel-con-jean-arremangado.jpg', 'Borcego camel de hombre con jean arremangado'],
+            [GH + 'borcegos-en-verano-negro-con-chino-beige-y-remera.jpg', 'Borcego negro con chino beige y remera']] },
+          { tras: /qué color de borcego elegir/i, imgs: [[GH + 'borcego-camel-de-hombre-el-color-mas-veraniego.jpg', 'Borcego Tison Camel: el color más veraniego'],
+            [GH + 'borcego-roble-de-hombre-en-dia-de-lluvia.jpg', 'Borcego Tison Roble en un día de lluvia'],
+            [GH + 'borcegos-en-verano-total-black-con-remera-blanca.jpg', 'Borcego negro con pantalón negro y remera blanca']] }
+        ],
+        botones: [['/borcegos/borcego-tison-negro', 'Tison Negro'], ['/borcegos/borcego-tison-camel-edicion-limitada', 'Tison Camel'], ['/borcegos', 'Ver todos los borcegos'], ['/guia-de-talles', 'Guía de talles']],
+        seo: ['Borcegos en verano: ¿se pueden usar? Cómo y con qué combinarlos | Canamo',
+          'Sí, los borcegos se usan en verano: con bermuda y medias blancas, jean arremangado o chino. Cuándo conviene, qué color elegir (camel, negro, roble) y cómo cuidarlos del calor.'],
+        titulo: 'Borcegos en verano: cómo y con qué usarlos'
+      },
       'zueco-coco-de-hombre-todo-lo-que-tenes-que-saber-antes-de-comprarlo': {
         fecha: '2026-12-12',
         productos: { tras: /cómo comprarlo/i, lista: ['/zapatillas/zueco-coco-color-suela', '/zapatillas/zueco-coco-negro'] },
