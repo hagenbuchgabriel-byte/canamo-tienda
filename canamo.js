@@ -133,6 +133,7 @@
   try { datosParaGoogle(); } catch (e) {}
   try { envioDirecto(form); } catch (e) {}
   try { visorCompra(form); } catch (e) {}
+  try { cuotasRapidas(); } catch (e) {}
 
   /* ------------------------------------------------------------------ */
   /* Estilos                                                            */
@@ -2092,6 +2093,30 @@
     }, true);
   }
 
+  // "Ver cuotas y descuentos": la tienda tarda ~1,5 s en abrirlo sin avisar y la flecha no respondía
+  // (Clarity 24/12: 80 % de quienes lo tocaban hacían clics sin respuesta). Responde todo el renglón y avisa al instante.
+  function cuotasRapidas() {
+    var caja = document.querySelector('.product-vip__show-payment-offers-box');
+    var link = caja && caja.querySelector('.product-vip__show-payment-offers-link');
+    var giro = link && link.querySelector('.product-vip__show-payment-offers-loading');
+    var texto = link && link.firstChild;
+    if (!giro || !texto || texto.nodeType !== 3) return;
+    // Canamo no tiene cuotas propias (solo las de Mercado Pago, con interés): el texto no las promete
+    var original = ' Ver medios de pago ', cargando = false, reloj = null;
+    texto.nodeValue = original;
+    caja.style.cursor = 'pointer';
+    var listo = function () { cargando = false; clearTimeout(reloj); texto.nodeValue = original; };
+    caja.addEventListener('click', function (e) {
+      if (cargando) { e.preventDefault(); e.stopPropagation(); return; } // ya está abriendo
+      if (!link.contains(e.target)) { e.preventDefault(); e.stopPropagation(); link.click(); return; }
+      cargando = true;
+      texto.nodeValue = 'Cargando… ';
+      reloj = setTimeout(listo, 8000); // por si la tienda no responde
+    }, true);
+    // La tienda vacía el ícono de carga cuando abre la ventana
+    new MutationObserver(function () { if (cargando && !giro.childNodes.length) listo(); }).observe(giro, { childList: true });
+  }
+
   // Producto: foto en grande con tarjeta de compra abajo (24/12, idea del usuario).
   // La tarjeta va debajo de la foto (nunca tapa el calzado) y se esconde al hacer zoom.
   function visorCompra(form) {
@@ -2125,12 +2150,15 @@
       '.cx-vp{margin:2px 0 0;font-size:16px;font-weight:700;line-height:1.3;color:#111}' +
       '.cx-vp span{display:inline-block;font-size:12.5px;font-weight:600;color:#2e7d32}' +
       '.cx-vs{flex:none;align-self:flex-start;border:0;background:none;color:#111;font-size:11px;line-height:1.2;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:60px}' +
-      '.cx-vt{margin-top:10px;max-height:38vh;overflow:auto}' +
+      '.cx-vsel{width:100%;box-sizing:border-box;height:44px;margin-top:10px;padding:0 14px;border:1px solid #bbb;border-radius:10px;background:#fff;color:#111;font-size:14px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}' +
+      '.cx-vsel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '.cx-vsel svg{flex:none;transition:transform .2s}.cx-vsel.on svg{transform:rotate(180deg)}' +
+      '.cx-vsel.falta{border-color:#b00020;box-shadow:0 0 0 1px #b00020}' +
+      '.cx-vt{margin-top:8px;max-height:38vh;overflow:auto}' +
       '.cx-vt p{margin:0 0 7px;font-size:13px;font-weight:600;color:#111}' +
       '.cx-vt>div{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:4px}' +
       '.cx-vt>div.cx-largo{grid-template-columns:repeat(2,1fr)}' +
       '.cx-vt button{height:40px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#111;font-size:14px;font-weight:600;padding:0 4px;cursor:pointer}' +
-      '.cx-vt .cx-voc{float:right;height:32px;margin:-8px 0 0 8px;padding:0 4px;border:0;background:none;font-size:12.5px}' +
       '.cx-vt button.on{background:#111;color:#fff;border-color:#111}' +
       '.cx-vt button[disabled]{opacity:.35;text-decoration:line-through;cursor:not-allowed}' +
       '.cx-vb{display:flex;gap:8px;margin-top:10px}' +
@@ -2147,7 +2175,7 @@
     var ICO_COM = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l7 6-7 6v-4C8 13 5 15 3 19c0-6 4-10 11-10z"/></svg>';
     var attrs = document.getElementById('product-vip__attributes');
     var elegidos = {}; // la tienda preselecciona el primer talle: solo vale lo que tocó la persona
-    var lb = null, card = null, abierto = false, ocupado = false;
+    var lb = null, card = null, abierto = false, ocupado = false, avisar = false;
 
     var medir = function (accion) {
       try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'visor_compra', visor_accion: accion }); } catch (e) {}
@@ -2169,7 +2197,7 @@
     var falta = function () { return grupos().filter(function (g) { return !elegido(g); })[0]; };
     var pesos = function (t) { return String(t || '').trim().replace(/,00$/, ''); };
     var $c = function (s) { return card.querySelector(s); };
-    var decir = function (t, ok) { var m = $c('.cx-vm'); m.textContent = t || ''; m.style.color = ok ? '#2e7d32' : ''; };
+    var decir = function (t, ok) { var m = $c('.cx-vm'); m.textContent = t || ''; m.style.color = ok ? '#2e7d32' : ''; alto(); };
 
     var pintar = function () {
       if (!card) return;
@@ -2181,10 +2209,10 @@
       var gs = grupos(), caja = $c('.cx-vt');
       caja.innerHTML = '';
       caja.style.display = abierto ? '' : 'none';
-      gs.forEach(function (g) {
-        if (g.items.length < 2) return;
+      var conOpciones = gs.filter(function (g) { return g.items.length > 1; }), varios = conOpciones.length > 1;
+      conOpciones.forEach(function (g) {
         var t = document.createElement('p');
-        t.textContent = /^talle$/i.test(g.nombre) ? '¿Qué talle usás?' : 'Elegí: ' + g.nombre;
+        t.textContent = g.nombre;
         var d = document.createElement('div');
         if (g.items.some(function (x) { return valor(x).length > 5; })) d.className = 'cx-largo';
         else if (g.items.length === 7) d.style.gridTemplateColumns = 'repeat(7,1fr)';
@@ -2195,33 +2223,40 @@
           b.disabled = it.classList.contains('product-vip__attribute-item--not-available');
           if (it === g.sel && elegido(g)) b.className = 'on';
           b.addEventListener('click', function () {
+            decir('');
+            if (it === g.sel && elegido(g)) { // tocar el talle ya elegido lo borra
+              delete elegidos[it.getAttribute('data-attribute-key')];
+              pintar();
+              return;
+            }
             it.click(); // usa el selector de la tienda: actualiza precio y stock
             abierto = !!falta();
-            decir('');
             pintar();
             medir('talle');
           });
           d.appendChild(b);
         });
-        if (!caja.firstChild) {
-          var oc = document.createElement('button');
-          oc.type = 'button';
-          oc.className = 'cx-voc';
-          oc.innerHTML = 'Ocultar <svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1.500l5 5 5-5"/></svg>';
-          oc.addEventListener('click', cerrar);
-          caja.appendChild(oc);
-        }
-        caja.appendChild(t);
+        if (varios) caja.appendChild(t);
         caja.appendChild(d);
       });
-      var g0 = gs.filter(function (g) { return g.items.length > 1; })[0];
-      if (!ocupado) $c('.cx-vcom').textContent = 'Comprar ahora' + (g0 && elegido(g0) && valor(g0.sel).length < 6 ? ' · ' + g0.nombre.toLowerCase() + ' ' + valor(g0.sel) : '');
-      var cambiar = $c('.cx-vcam');
-      cambiar.style.display = g0 && elegido(g0) && !abierto ? 'block' : 'none';
-      if (g0) cambiar.textContent = 'Cambiar ' + g0.nombre.toLowerCase();
+      if (!ocupado) $c('.cx-vcom').textContent = 'Comprar ahora';
+      // Renglón "Talle: 42 ⌄" siempre a la vista: abre y cierra los talles
+      var sel = $c('.cx-vsel'), tx = $c('.cx-vsel span');
+      sel.style.display = conOpciones.length ? '' : 'none';
+      sel.classList.toggle('on', abierto);
+      sel.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+      if (!falta()) avisar = false;
+      sel.classList.toggle('falta', avisar);
+      tx.textContent = '';
+      conOpciones.forEach(function (g, i) {
+        tx.appendChild(document.createTextNode((i ? ' · ' : '') + g.nombre + ': '));
+        var b = document.createElement('b');
+        b.textContent = elegido(g) ? valor(g.sel) : 'elegí el tuyo';
+        tx.appendChild(b);
+      });
       alto();
     };
-    var cerrar = function () { abierto = false; pintar(); };
+    var cerrar = function () { abierto = avisar = false; pintar(); };
     var alto = function () { if (lb && card) lb.style.setProperty('--cxh', (card.offsetHeight + 10) + 'px'); };
     var bloquear = function (si) {
       ocupado = si;
@@ -2232,7 +2267,7 @@
     var pedirTalle = function () {
       var g = falta();
       if (!g) return false;
-      abierto = true;
+      abierto = avisar = true;
       pintar();
       return true;
     };
@@ -2268,8 +2303,8 @@
       var h1 = document.querySelector('.product-vip__title');
       var url = location.origin + location.pathname, nombre = h1 ? h1.textContent.trim() : document.title;
       if (navigator.share) { navigator.share({ title: nombre, text: nombre + ' - Canamo', url: url }).catch(function () {}); return; }
-      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { decir('¡Link copiado! Pegalo donde quieras.', true); alto(); }, function () { decir(url, true); alto(); });
-      else { decir(url, true); alto(); }
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { decir('¡Link copiado! Pegalo donde quieras.', true); }, function () { decir(url, true); });
+      else { decir(url, true); }
     };
 
     var marcar = function (li) {
@@ -2295,10 +2330,10 @@
       lb.insertAdjacentHTML('beforeend', '<div class="cx-vnum"></div><div class="cx-vpts">' + (n > 1 && n < 13 ? new Array(n + 1).join('<i></i>') : '') + '</div>' +
         '<div class="cx-vc"><div class="cx-vh"><img alt=""><div><p class="cx-vn"></p><p class="cx-vp"></p></div>' +
         '<button type="button" class="cx-vs">' + ICO_COM + 'Compartir</button></div>' +
+        '<button type="button" class="cx-vsel"><span></span><svg width="14" height="9" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1.500l5 5 5-5"/></svg></button>' +
         '<div class="cx-vt"></div>' +
         '<div class="cx-vb"><button type="button" class="cx-vcar" aria-label="Agregar al carrito" title="Agregar al carrito">' + ICO_CAR + '</button>' +
         '<button type="button" class="cx-vcom background--primary contrast_text--primary"></button></div>' +
-        '<button type="button" class="cx-vcam" style="display:none;margin:6px auto 0;border:0;background:none;color:#111;font-size:12.5px;text-decoration:underline;padding:4px 10px;cursor:pointer">Cambiar talle</button>' +
         '<p class="cx-vm" role="status"></p></div>');
       if (n < 2) lb.querySelector('.cx-vnum').style.display = 'none';
       card = lb.querySelector('.cx-vc');
@@ -2307,12 +2342,12 @@
       $c('.cx-vs').addEventListener('click', compartir);
       $c('.cx-vcar').addEventListener('click', function () { comprar(false); });
       $c('.cx-vcom').addEventListener('click', function () { comprar(true); });
-      $c('.cx-vcam').addEventListener('click', function () { abierto = true; pintar(); });
+      $c('.cx-vsel').addEventListener('click', function () { if (abierto) { cerrar(); return; } abierto = true; pintar(); });
       // Deslizar la tarjeta para abajo también guarda los talles
       var y0 = null;
       card.addEventListener('touchstart', function (e) { y0 = $c('.cx-vt').scrollTop > 0 ? null : e.touches[0].clientY; }, { passive: true });
       card.addEventListener('touchend', function (e) { if (abierto && y0 !== null && e.changedTouches[0].clientY - y0 > 40) cerrar(); y0 = null; });
-      abierto = false;
+      abierto = avisar = false;
       pintar();
       marcar(lb.querySelector('.uk-lightbox-items>li.uk-active') || lb.querySelector('.uk-lightbox-items>li'));
     };
