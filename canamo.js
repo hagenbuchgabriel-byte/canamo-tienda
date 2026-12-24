@@ -2130,6 +2130,7 @@
       '.cx-vt>div{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:4px}' +
       '.cx-vt>div.cx-largo{grid-template-columns:repeat(2,1fr)}' +
       '.cx-vt button{height:40px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#111;font-size:14px;font-weight:600;padding:0 4px;cursor:pointer}' +
+      '.cx-vt .cx-voc{float:right;height:32px;margin:-8px 0 0 8px;padding:0 4px;border:0;background:none;font-size:12.5px}' +
       '.cx-vt button.on{background:#111;color:#fff;border-color:#111}' +
       '.cx-vt button[disabled]{opacity:.35;text-decoration:line-through;cursor:not-allowed}' +
       '.cx-vb{display:flex;gap:8px;margin-top:10px}' +
@@ -2202,6 +2203,14 @@
           });
           d.appendChild(b);
         });
+        if (!caja.firstChild) {
+          var oc = document.createElement('button');
+          oc.type = 'button';
+          oc.className = 'cx-voc';
+          oc.innerHTML = 'Ocultar <svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1.500l5 5 5-5"/></svg>';
+          oc.addEventListener('click', cerrar);
+          caja.appendChild(oc);
+        }
         caja.appendChild(t);
         caja.appendChild(d);
       });
@@ -2212,6 +2221,7 @@
       if (g0) cambiar.textContent = 'Cambiar ' + g0.nombre.toLowerCase();
       alto();
     };
+    var cerrar = function () { abierto = false; pintar(); };
     var alto = function () { if (lb && card) lb.style.setProperty('--cxh', (card.offsetHeight + 10) + 'px'); };
     var bloquear = function (si) {
       ocupado = si;
@@ -2298,6 +2308,10 @@
       $c('.cx-vcar').addEventListener('click', function () { comprar(false); });
       $c('.cx-vcom').addEventListener('click', function () { comprar(true); });
       $c('.cx-vcam').addEventListener('click', function () { abierto = true; pintar(); });
+      // Deslizar la tarjeta para abajo también guarda los talles
+      var y0 = null;
+      card.addEventListener('touchstart', function (e) { y0 = $c('.cx-vt').scrollTop > 0 ? null : e.touches[0].clientY; }, { passive: true });
+      card.addEventListener('touchend', function (e) { if (abierto && y0 !== null && e.changedTouches[0].clientY - y0 > 40) cerrar(); y0 = null; });
       abierto = false;
       pintar();
       marcar(lb.querySelector('.uk-lightbox-items>li.uk-active') || lb.querySelector('.uk-lightbox-items>li'));
@@ -2312,6 +2326,13 @@
     document.addEventListener('shown', function (e) { if (esLb(e)) { armar(e.target); alto(); } }, true);
     document.addEventListener('itemshow', function (e) { if (lb && lb.contains(e.target)) marcar(e.target); }, true);
     document.addEventListener('hidden', function (e) { if (esLb(e)) { lb = card = null; } }, true);
+    // Con los talles abiertos, tocar la foto o el fondo los guarda (en vez de hacer zoom o cerrar todo)
+    window.addEventListener('click', function (e) {
+      if (!abierto || !lb || !lb.contains(e.target) || e.target.closest('.cx-vc, button, a')) return;
+      e.stopPropagation();
+      e.preventDefault();
+      cerrar();
+    }, true);
     window.addEventListener('resize', alto);
   }
 
