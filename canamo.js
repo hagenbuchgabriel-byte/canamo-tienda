@@ -132,6 +132,7 @@
 
   try { datosParaGoogle(); } catch (e) {}
   try { envioDirecto(form); } catch (e) {}
+  try { visorCompra(form); } catch (e) {}
 
   /* ------------------------------------------------------------------ */
   /* Estilos                                                            */
@@ -2089,6 +2090,229 @@
         pista((tactil ? 'Tocá' : 'Hacé clic en') + ' la foto para acercarla');
       }
     }, true);
+  }
+
+  // Producto: foto en grande con tarjeta de compra abajo (24/12, idea del usuario).
+  // La tarjeta va debajo de la foto (nunca tapa el calzado) y se esconde al hacer zoom.
+  function visorCompra(form) {
+    var $ = window.jQuery;
+    if (!$ || !window.UIkit) return;
+    var st = document.createElement('style');
+    st.textContent = '.cx-vis{--cxh:170px}' +
+      '.cx-vis .uk-lightbox-items{z-index:1}' +
+      '.cx-vis .uk-lightbox-items>li{top:60px;bottom:calc(var(--cxh) + 44px)}' +
+      '.cx-vis .uk-lightbox-items>li>img{max-height:100%;width:auto;height:auto;border-radius:10px}' +
+      '.cx-vis .uk-lightbox-items>li>img.cx-zoom{border-radius:0}' +
+      '.cx-vfondo{position:absolute;top:-40px;right:-40px;bottom:-40px;left:-40px;background:#222 center/cover;filter:blur(28px) brightness(.5);pointer-events:none}' +
+      '.cx-vis>.uk-lightbox-toolbar{background:none!important;opacity:1!important;transform:none!important;padding:0;z-index:4;right:auto}' +
+      '.cx-vis>.uk-lightbox-caption{display:none!important}' +
+      '.cx-vis .uk-lightbox-toolbar-icon{width:42px;height:42px;margin:10px;border-radius:50%;background:rgba(0,0,0,.6)!important;color:#fff!important;display:flex;align-items:center;justify-content:center;padding:0}' +
+      '.cx-vis .uk-lightbox-toolbar-icon svg{width:16px;height:16px}' +
+      '.cx-vis>.uk-lightbox-button{opacity:1!important;z-index:3}' +
+      '.cx-vnum{position:absolute;top:16px;right:14px;z-index:4;background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:600;line-height:1;padding:9px 13px;border-radius:999px;pointer-events:none}' +
+      '.cx-vpts{position:absolute;left:0;right:0;bottom:calc(var(--cxh) + 18px);z-index:2;display:flex;justify-content:center;gap:7px;pointer-events:none}' +
+      '.cx-vpts i{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.45;transition:all .2s}.cx-vpts i.on{opacity:1;width:18px;border-radius:9px}' +
+      '.cx-vis .cx-zhint{top:19px;bottom:auto;font-size:12px;z-index:5}' +
+      '.cx-vis:has(.cx-zoom) .cx-zhint{top:auto;bottom:22px;font-size:13px}' +
+      '.cx-vc{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:calc(100% - 20px);max-width:460px;box-sizing:border-box;z-index:4;background:#fff;color:#111;border-radius:18px;padding:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);text-align:left;transition:transform .25s ease,opacity .25s}' +
+      '.cx-vis:has(.cx-zoom) .cx-vc{transform:translate(-50%,130%);opacity:0;pointer-events:none}' +
+      '.cx-vis:has(.cx-zoom) .cx-vpts,.cx-vis:has(.cx-zoom)>.uk-lightbox-button{opacity:0!important;pointer-events:none}' +
+      '.cx-vc button{font-family:inherit}' +
+      '.cx-vh{display:flex;gap:10px;align-items:center}' +
+      '.cx-vh>img{width:54px;height:54px;object-fit:cover;border-radius:10px;flex:none}' +
+      '.cx-vh>div{flex:1;min-width:0}' +
+      '.cx-vn{font-size:14px;font-weight:600;line-height:1.25;margin:0;color:#111}' +
+      '.cx-vp{margin:2px 0 0;font-size:16px;font-weight:700;line-height:1.3;color:#111}' +
+      '.cx-vp span{display:inline-block;font-size:12.5px;font-weight:600;color:#2e7d32}' +
+      '.cx-vs{flex:none;align-self:flex-start;border:0;background:none;color:#111;font-size:11px;line-height:1.2;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:60px}' +
+      '.cx-vt{margin-top:10px;max-height:38vh;overflow:auto}' +
+      '.cx-vt p{margin:0 0 7px;font-size:13px;font-weight:600;color:#111}' +
+      '.cx-vt>div{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:4px}' +
+      '.cx-vt>div.cx-largo{grid-template-columns:repeat(2,1fr)}' +
+      '.cx-vt button{height:40px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#111;font-size:14px;font-weight:600;padding:0 4px;cursor:pointer}' +
+      '.cx-vt button.on{background:#111;color:#fff;border-color:#111}' +
+      '.cx-vt button[disabled]{opacity:.35;text-decoration:line-through;cursor:not-allowed}' +
+      '.cx-vb{display:flex;gap:8px;margin-top:10px}' +
+      '.cx-vb button{height:46px;border-radius:999px;font-weight:700;font-size:15px;cursor:pointer;padding:0 12px}' +
+      '.cx-vb .cx-vcar{flex:none;width:52px;padding:0;background:#fff;color:#111;border:1.5px solid #111;display:flex;align-items:center;justify-content:center}' +
+      '.cx-vb .cx-vcom{flex:1;border:0}' +
+      '.cx-vb button[disabled]{opacity:.65;cursor:wait}' +
+      '.cx-vm{margin:8px 0 0;font-size:12.5px;line-height:1.3;text-align:center;color:#b00020}.cx-vm:empty{display:none}' +
+      '@media(max-width:700px){.cx-vis>.uk-lightbox-button{top:auto!important;bottom:calc(var(--cxh) + 4px);transform:none!important;margin:0 14px!important;padding:0;width:44px;height:36px;display:flex;align-items:center;justify-content:center;background:none!important;color:#fff!important}.cx-vis>.uk-lightbox-button svg{height:17px}}' +
+      '@media(max-height:560px){.cx-vh>img{width:42px;height:42px}.cx-vb button{height:42px}}';
+    document.head.appendChild(st);
+
+    var ICO_CAR = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.6 12.2h10.6L20.5 8M9 20h.01M17 20h.01M14 3v7M10.500 6.500h7"/></svg>';
+    var ICO_COM = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l7 6-7 6v-4C8 13 5 15 3 19c0-6 4-10 11-10z"/></svg>';
+    var attrs = document.getElementById('product-vip__attributes');
+    var elegidos = {}; // la tienda preselecciona el primer talle: solo vale lo que tocó la persona
+    var lb = null, card = null, abierto = false, ocupado = false;
+
+    var medir = function (accion) {
+      try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'visor_compra', visor_accion: accion }); } catch (e) {}
+    };
+    var grupos = function () {
+      return attrs ? [].slice.call(attrs.querySelectorAll('.product-vip__attribute')).map(function (g) {
+        var n = g.querySelector('.product-vip__attribute-name');
+        var items = [].slice.call(g.querySelectorAll('.product-vip__attribute-item'));
+        return {
+          nombre: n ? n.textContent.trim() : '', items: items,
+          sel: items.filter(function (x) { return x.classList.contains('product-vip__attribute-item--selected'); })[0]
+        };
+      }).filter(function (g) { return g.items.length; }) : [];
+    };
+    var valor = function (it) { return it.getAttribute('data-value'); };
+    var elegido = function (g) {
+      return !!g.sel && (g.items.length === 1 || elegidos[g.sel.getAttribute('data-attribute-key')] === valor(g.sel));
+    };
+    var falta = function () { return grupos().filter(function (g) { return !elegido(g); })[0]; };
+    var pesos = function (t) { return String(t || '').trim().replace(/,00$/, ''); };
+    var $c = function (s) { return card.querySelector(s); };
+    var decir = function (t, ok) { var m = $c('.cx-vm'); m.textContent = t || ''; m.style.color = ok ? '#2e7d32' : ''; };
+
+    var pintar = function () {
+      if (!card) return;
+      var pv = document.querySelector('.product-vip__price-value'), fp = document.querySelector('.product-vip__show-payment-offers-discount .final-price');
+      var p = $c('.cx-vp');
+      p.textContent = pv && pv.firstChild ? pesos(pv.firstChild.textContent) + ' ' : '';
+      if (fp && pv) { var s = document.createElement('span'); s.textContent = pesos(fp.textContent) + ' con transferencia'; p.appendChild(s); }
+
+      var gs = grupos(), caja = $c('.cx-vt');
+      caja.innerHTML = '';
+      caja.style.display = abierto ? '' : 'none';
+      gs.forEach(function (g) {
+        if (g.items.length < 2) return;
+        var t = document.createElement('p');
+        t.textContent = /^talle$/i.test(g.nombre) ? '¿Qué talle usás?' : 'Elegí: ' + g.nombre;
+        var d = document.createElement('div');
+        if (g.items.some(function (x) { return valor(x).length > 5; })) d.className = 'cx-largo';
+        else if (g.items.length === 7) d.style.gridTemplateColumns = 'repeat(7,1fr)';
+        g.items.forEach(function (it) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = valor(it);
+          b.disabled = it.classList.contains('product-vip__attribute-item--not-available');
+          if (it === g.sel && elegido(g)) b.className = 'on';
+          b.addEventListener('click', function () {
+            it.click(); // usa el selector de la tienda: actualiza precio y stock
+            abierto = !!falta();
+            decir('');
+            pintar();
+            medir('talle');
+          });
+          d.appendChild(b);
+        });
+        caja.appendChild(t);
+        caja.appendChild(d);
+      });
+      var g0 = gs.filter(function (g) { return g.items.length > 1; })[0];
+      if (!ocupado) $c('.cx-vcom').textContent = 'Comprar ahora' + (g0 && elegido(g0) && valor(g0.sel).length < 6 ? ' · ' + g0.nombre.toLowerCase() + ' ' + valor(g0.sel) : '');
+      var cambiar = $c('.cx-vcam');
+      cambiar.style.display = g0 && elegido(g0) && !abierto ? 'block' : 'none';
+      if (g0) cambiar.textContent = 'Cambiar ' + g0.nombre.toLowerCase();
+      alto();
+    };
+    var alto = function () { if (lb && card) lb.style.setProperty('--cxh', (card.offsetHeight + 10) + 'px'); };
+    var bloquear = function (si) {
+      ocupado = si;
+      if (!card) return;
+      $c('.cx-vcom').disabled = $c('.cx-vcar').disabled = si;
+      if (si) $c('.cx-vcom').textContent = 'Preparando tu compra…';
+    };
+    var pedirTalle = function () {
+      var g = falta();
+      if (!g) return false;
+      abierto = true;
+      pintar();
+      return true;
+    };
+
+    // Agrega con el formulario de la tienda (mantiene su medición) y avisa cómo salió
+    var agregar = function (listo) {
+      var fin = false;
+      var alTerminar = function (ev, xhr, settings) {
+        if (!settings || !/v4\/cart\/add(\?|$)/.test(settings.url)) return;
+        $(document).off('ajaxComplete', alTerminar);
+        fin = true;
+        var r = xhr.responseJSON, d = r && r.message && r.message.description;
+        if (!r || xhr.status >= 400) listo(false, typeof d === 'string' && d ? d : 'No pudimos agregarlo. Probá de nuevo.');
+        else listo(true);
+      };
+      $(document).on('ajaxComplete', alTerminar);
+      $(form).trigger('submit');
+      setTimeout(function () { if (!fin) { $(document).off('ajaxComplete', alTerminar); listo(false, 'Tardó demasiado. Probá de nuevo.'); } }, 20000);
+    };
+    var comprar = function (directo) {
+      if (ocupado || pedirTalle()) return;
+      medir(directo ? 'comprar' : 'carrito');
+      decir('');
+      bloquear(true);
+      agregar(function (ok, error) {
+        bloquear(false);
+        if (card) { pintar(); if (!ok) decir(error); }
+        if (ok && directo) { var b = document.getElementById('start_checkout-btn'); if (b) b.click(); }
+      });
+    };
+    var compartir = function () {
+      medir('compartir');
+      var h1 = document.querySelector('.product-vip__title');
+      var url = location.origin + location.pathname, nombre = h1 ? h1.textContent.trim() : document.title;
+      if (navigator.share) { navigator.share({ title: nombre, text: nombre + ' - Canamo', url: url }).catch(function () {}); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { decir('¡Link copiado! Pegalo donde quieras.', true); alto(); }, function () { decir(url, true); alto(); });
+      else { decir(url, true); alto(); }
+    };
+
+    var marcar = function (li) {
+      if (!lb) return;
+      var lis = [].slice.call(lb.querySelectorAll('.uk-lightbox-items>li')), i = lis.indexOf(li);
+      if (i < 0) return;
+      lb.querySelector('.cx-vnum').textContent = (i + 1) + ' / ' + lis.length;
+      [].forEach.call(lb.querySelectorAll('.cx-vpts i'), function (p, n) { p.className = n === i ? 'on' : ''; });
+      var poner = function () {
+        var im = li.querySelector('img'), f = lb && lb.querySelector('.cx-vfondo');
+        if (im && f) f.style.backgroundImage = 'url("' + im.src + '")';
+        return !!im;
+      };
+      if (!poner()) setTimeout(poner, 600);
+    };
+    var armar = function (el) {
+      if (el.querySelector('.cx-vc')) return;
+      lb = el;
+      lb.classList.add('cx-vis');
+      var n = lb.querySelectorAll('.uk-lightbox-items>li').length;
+      var h1 = document.querySelector('.product-vip__title'), foto = document.querySelector('.product-vip__images-grid-full-image');
+      lb.insertAdjacentHTML('afterbegin', '<div class="cx-vfondo"></div>');
+      lb.insertAdjacentHTML('beforeend', '<div class="cx-vnum"></div><div class="cx-vpts">' + (n > 1 && n < 13 ? new Array(n + 1).join('<i></i>') : '') + '</div>' +
+        '<div class="cx-vc"><div class="cx-vh"><img alt=""><div><p class="cx-vn"></p><p class="cx-vp"></p></div>' +
+        '<button type="button" class="cx-vs">' + ICO_COM + 'Compartir</button></div>' +
+        '<div class="cx-vt"></div>' +
+        '<div class="cx-vb"><button type="button" class="cx-vcar" aria-label="Agregar al carrito" title="Agregar al carrito">' + ICO_CAR + '</button>' +
+        '<button type="button" class="cx-vcom background--primary contrast_text--primary"></button></div>' +
+        '<button type="button" class="cx-vcam" style="display:none;margin:6px auto 0;border:0;background:none;color:#111;font-size:12.5px;text-decoration:underline;padding:4px 10px;cursor:pointer">Cambiar talle</button>' +
+        '<p class="cx-vm" role="status"></p></div>');
+      if (n < 2) lb.querySelector('.cx-vnum').style.display = 'none';
+      card = lb.querySelector('.cx-vc');
+      if (foto) $c('.cx-vh>img').src = foto.src; else $c('.cx-vh>img').remove();
+      $c('.cx-vn').textContent = h1 ? h1.textContent.trim() : '';
+      $c('.cx-vs').addEventListener('click', compartir);
+      $c('.cx-vcar').addEventListener('click', function () { comprar(false); });
+      $c('.cx-vcom').addEventListener('click', function () { comprar(true); });
+      $c('.cx-vcam').addEventListener('click', function () { abierto = true; pintar(); });
+      abierto = false;
+      pintar();
+      marcar(lb.querySelector('.uk-lightbox-items>li.uk-active') || lb.querySelector('.uk-lightbox-items>li'));
+    };
+
+    if (attrs) attrs.addEventListener('click', function (e) {
+      var it = e.target.closest('.product-vip__attribute-item');
+      if (it) elegidos[it.getAttribute('data-attribute-key')] = valor(it);
+    }, true);
+    var esLb = function (e) { return e.target && e.target.classList && e.target.classList.contains('uk-lightbox'); };
+    document.addEventListener('show', function (e) { if (esLb(e)) armar(e.target); }, true);
+    document.addEventListener('shown', function (e) { if (esLb(e)) { armar(e.target); alto(); } }, true);
+    document.addEventListener('itemshow', function (e) { if (lb && lb.contains(e.target)) marcar(e.target); }, true);
+    document.addEventListener('hidden', function (e) { if (esLb(e)) { lb = card = null; } }, true);
+    window.addEventListener('resize', alto);
   }
 
   // Carrito: debajo de "¿Tenés un descuento?" aclara que el 10% por transferencia no necesita cupón
