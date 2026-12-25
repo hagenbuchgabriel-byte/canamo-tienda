@@ -124,6 +124,8 @@
   try { fabrica(); } catch (e) {}
   try { numerosHome(); } catch (e) {}
   try { novedadHome(); } catch (e) {}
+  try { localHome(); } catch (e) {}
+  try { piePagina(); } catch (e) {}
   try { navidad(); } catch (e) {}
   try { avisoTransferencia(); } catch (e) {}
   try { zoomFotos(); } catch (e) {}
@@ -648,6 +650,170 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Parte de abajo de la pagina (25/12). piePagina: pie oscuro en todas */
+  /* las paginas con direccion, horarios, WhatsApp, redes y links.       */
+  /* localHome: en la home, looks, tarjetas de envios/cambios y bloque   */
+  /* del local con foto y mapa (reemplaza las 2 imagenes de Instagram).  */
+  /* Si cambian los horarios: tocar datosLocal() aca y datosEmpresa().          */
+  /* ------------------------------------------------------------------ */
+  // Va como funcion porque canamo() arranca antes de que se carguen las variables de mas abajo
+  function datosLocal() { return {
+    dir: 'Av. Larrazábal 1642',
+    barrio: 'Mataderos, CABA (C1440CUV)',
+    horas: [['Lunes, miércoles y viernes', '13 a 19 h'], ['Sábados', '10 a 13 h'], ['Martes, jueves y domingos', 'Cerrado']],
+    mapa: 'https://www.google.com/maps/place/?q=place_id:ChIJ90_lifbJvJURF_RPEvAnSWo',
+    ruta: 'https://www.google.com/maps/dir/?api=1&destination=Canamo%2C%20Av.%20Larraz%C3%A1bal%201642&destination_place_id=ChIJ90_lifbJvJURF_RPEvAnSWo',
+    wa: 'https://wa.me/541178404747?text=Hola%2C%20quiero%20hacer%20una%20consulta',
+    foto: 'https://hagenbuchgabriel-byte.github.io/canamo-tienda/local-canamo-calzado-mataderos-larrazabal-1642.jpg',
+    pin: icono('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>')
+  }; }
+
+  function icono(d) {
+    return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  }
+
+  function localHome() {
+    if (location.pathname.replace(/\/$/, '') !== '' || document.querySelector('.cx-local')) return;
+    // El bloque viejo: las dos imagenes que llevan a Instagram
+    var viejo = [].filter.call(document.querySelectorAll('.block-grill-images'), function (b) {
+      var l = b.querySelectorAll('a');
+      return l.length && [].every.call(l, function (a) { return /instagram\.com/.test(a.href); });
+    }).pop();
+    var ref = viejo || document.querySelector('.newsletter');
+    if (!ref) return;
+    var LOCAL = datosLocal();
+
+    var st = document.createElement('style');
+    st.textContent = '.cx-looks{max-width:1100px;margin:30px auto 40px;padding:0 16px}' +
+      '.cx-looks .ck-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}' +
+      '.cx-looks h2{font-size:32px;font-weight:700;line-height:1.15;margin:0;color:#111;text-transform:none;letter-spacing:0}' +
+      '.cx-looks .ck-ig{display:inline-flex;align-items:center;gap:9px;border:1px solid #111;border-radius:999px;padding:11px 20px;font-size:14px;font-weight:600;color:#111!important;text-decoration:none}' +
+      '.cx-looks .ck-ig:hover{background:#111;color:#fff!important}.cx-looks .ck-ig i{font-size:18px}' +
+      '.cx-looks .ck-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}' +
+      '.cx-looks .ck-grid a{color:#111!important;text-decoration:none}' +
+      '.cx-looks .ck-foto{display:block;border-radius:16px;overflow:hidden;aspect-ratio:2/3;background:#eee;margin-bottom:10px}' +
+      '.cx-looks .ck-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 100%;display:block;transform-origin:50% 100%;transition:transform .8s ease}' +
+      '.cx-looks a:hover .ck-foto img{transform:scale(1.03)}' +
+      '.cx-looks b{display:block;font-size:15px;line-height:1.3}.cx-looks small{font-size:13px;color:#8a5a2b;text-decoration:underline}' +
+      '@media(max-width:800px){.cx-looks .ck-grid{grid-template-columns:1fr 1fr}.cx-looks h2{font-size:26px}}' +
+      '.cx-info{max-width:1100px;margin:20px auto 34px;padding:0 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}' +
+      '.cx-info div{border:1px solid #eadfd0;border-radius:16px;padding:22px 20px;background:#fff}' +
+      '.cx-info svg{color:#8a5a2b;width:28px;height:28px}' +
+      '.cx-info b{display:block;font-size:17px;margin:8px 0 4px;color:#111}' +
+      '.cx-info p{margin:0;font-size:14px;line-height:1.55;color:#444}' +
+      '.cx-local{max-width:1100px;margin:0 auto 56px;padding:0 16px}' +
+      '.cx-local .cl-in{display:grid;grid-template-columns:1.15fr 1fr;background:#f6f1ea;border-radius:22px;overflow:hidden}' +
+      '.cx-local .cl-foto{position:relative;display:block;min-height:480px;overflow:hidden}' +
+      '.cx-local .cl-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:52% 50%}' +
+      '.cx-local .cl-txt{padding:40px 38px;display:flex;flex-direction:column;justify-content:center}' +
+      '.cx-local h2{font-size:32px;font-weight:700;line-height:1.15;margin:0 0 12px;color:#111;text-transform:none;letter-spacing:0}' +
+      '.cx-local p{margin:0 0 18px;font-size:15px;line-height:1.6;color:#444}' +
+      '.cx-local .cl-dir{display:flex;gap:12px;align-items:flex-start;color:#111!important;text-decoration:none;font-size:15px;line-height:1.45;margin-bottom:18px}' +
+      '.cx-local .cl-dir svg{flex:none;color:#8a5a2b;margin-top:1px}.cx-local .cl-dir b{display:block;font-size:17px}' +
+      '.cx-local dl{margin:0 0 8px;border-top:1px solid #e0d3c1}' +
+      '.cx-local dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #e0d3c1;padding:10px 0;font-size:14px}' +
+      '.cx-local dt{font-weight:500;color:#333;text-transform:none;font-size:14px}.cx-local dd{margin:0;font-weight:700;color:#111;white-space:nowrap}' +
+      '.cx-local .cl-nota{font-size:13px;color:#666;margin:6px 0 20px}' +
+      '.cx-local .cl-btns{display:flex;flex-wrap:wrap;gap:10px}' +
+      '.cx-local .cl-btns a{flex:1 1 150px;text-align:center;border-radius:999px;padding:13px 18px;font-weight:700;font-size:15px;text-decoration:none;border:1px solid #111;background:#111;color:#fff!important}' +
+      '.cx-local .cl-btns a+a{background:transparent;color:#111!important}' +
+      '@media(max-width:800px){.cx-info{grid-template-columns:1fr;gap:10px}.cx-info div{padding:16px;display:grid;grid-template-columns:40px 1fr}.cx-info svg{grid-row:1/3}.cx-info b{margin:0 0 2px}' +
+      '.cx-local .cl-in{grid-template-columns:1fr}.cx-local .cl-foto{min-height:0;aspect-ratio:1/1}.cx-local .cl-txt{padding:26px 20px}.cx-local h2{font-size:26px}}';
+    document.head.appendChild(st);
+
+    var info = document.createElement('section');
+    info.className = 'cx-info';
+    info.innerHTML =
+      '<div>' + icono('<path d="M2 6h12v10H2zM14 10h4l4 3.500V16h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>') + '<b>Envíos a todo el país</b><p>Despachamos en 2 a 8 días hábiles por el correo que elijas.</p></div>' +
+      '<div>' + icono('<path d="M4 9h14l-4-4M20 15H6l4 4"/>') + '<b>Cambios por talle</b><p>Del mismo artículo, hasta 10 días, sin excepción.</p></div>' +
+      '<div>' + icono('<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/>') + '<b>Retiro sin cargo</b><p>En nuestro local de Mataderos, coordinando antes por WhatsApp.</p></div>';
+
+    var sec = document.createElement('section');
+    sec.className = 'cx-local';
+    sec.innerHTML = '<div class="cl-in"><a class="cl-foto" href="' + LOCAL.mapa + '" target="_blank" rel="noopener" aria-label="Ver el local de Canamo en Google Maps">' +
+      '<img src="' + LOCAL.foto + '" width="1125" height="900" loading="lazy" alt="Puerta del local de Canamo, fábrica de calzado en Av. Larrazábal 1642, Mataderos"></a>' +
+      '<div class="cl-txt"><h2>Nuestro local en Mataderos</h2>' +
+      '<p>Vení a probarte los borcegos, zapatos y zapatillas que fabricamos acá desde 2020, y llevátelos directo de fábrica.</p>' +
+      '<a class="cl-dir" href="' + LOCAL.mapa + '" target="_blank" rel="noopener">' + LOCAL.pin + '<span><b>' + LOCAL.dir + '</b>' + LOCAL.barrio + '</span></a>' +
+      '<dl>' + LOCAL.horas.map(function (h) { return '<div><dt>' + h[0] + '</dt><dd>' + h[1] + '</dd></div>'; }).join('') + '</dl>' +
+      '<p class="cl-nota">Antes de venir, coordiná por WhatsApp.</p>' +
+      '<div class="cl-btns"><a href="' + LOCAL.ruta + '" target="_blank" rel="noopener">Cómo llegar</a><a href="' + LOCAL.wa + '" target="_blank" rel="noopener">WhatsApp</a></div></div></div>';
+
+    // Looks: cada foto va a su producto (antes habia 2 imagenes que sacaban a la gente a Instagram)
+    var GH = 'https://hagenbuchgabriel-byte.github.io/canamo-tienda/';
+    var looks = document.createElement('section');
+    looks.className = 'cx-looks';
+    looks.innerHTML = '<div class="ck-cab"><h2>Así se usan</h2><a class="ck-ig" href="https://www.instagram.com/canamo.calzado/" target="_blank" rel="noopener"><i class="fab fa-instagram"></i> Seguinos: @canamo.calzado</a></div><div class="ck-grid">' +
+      [['zuecos-de-hombre-caminando-por-buenos-aires', '/zapatillas/zueco-coco-color-suela', 'Zueco Coco Suela', 'Zueco de hombre color suela con jean y remera blanca'],
+        ['borcegos-en-verano-negro-con-chino-beige-y-remera', '/borcegos/borcego-tison-negro', 'Borcego Tison Negro', 'Borcego negro de hombre con chino beige y remera'],
+        ['borcegos-en-verano-camel-con-jean-arremangado', '/borcegos/borcego-tison-camel-edicion-limitada', 'Borcego Tison Camel', 'Borcego camel de hombre con jean arremangado'],
+        ['borcego-marron-roble-hombre-caminando', '/borcegos/borcego-tison-roble', 'Borcego Tison Roble', 'Borcego marrón de hombre Tison Roble caminando']
+      ].map(function (l) {
+        return '<a href="' + l[1] + '"><span class="ck-foto"><img src="' + GH + l[0] + '.jpg" alt="' + l[3] + '" loading="lazy"></span><b>' + l[2] + '</b><small>Ver producto</small></a>';
+      }).join('') + '</div>';
+    ref.parentNode.insertBefore(looks, ref);
+    ref.parentNode.insertBefore(info, ref);
+    ref.parentNode.insertBefore(sec, ref);
+    if (viejo) viejo.style.display = 'none';
+    var parrafo = document.querySelector('p.parrafo');
+    if (parrafo && /Envíos \| Cambios/.test(parrafo.textContent)) parrafo.style.display = 'none';
+  }
+
+  function piePagina() {
+    var pie = document.querySelector('footer.footer'), top = pie && pie.querySelector('.footer__top');
+    if (!top || document.querySelector('.cx-pie') || /^\/(checkout|order)/.test(location.pathname)) return;
+    var LOCAL = datosLocal(), logos = top.querySelectorAll('.footer__top__icons');
+
+    var st = document.createElement('style');
+    st.textContent = 'footer.footer{background:#111}footer.footer .footer__top{display:none}' +
+      '.newsletter{background:#1c1c1c!important}.newsletter #newsletter-btn{background:#f3c98b!important;color:#111!important}' +
+      '.cx-pie{box-sizing:border-box;max-width:1480px;margin:0 auto;padding:46px 40px 26px;color:#ccc;font-size:14px;line-height:1.55}' +
+      '.cx-pie .cp-cols{display:grid;grid-template-columns:1.7fr 1fr 1.2fr 1fr;gap:34px}' +
+      '.cx-pie h3{color:#fff;font-size:15px;font-weight:700;margin:0 0 14px;text-transform:none;letter-spacing:0}' +
+      '.cx-pie a{color:#ccc!important;text-decoration:none}.cx-pie a:hover{color:#f3c98b!important}' +
+      '.cx-pie ul{list-style:none;margin:0;padding:0}.cx-pie li{margin:0;padding:5px 0}' +
+      '.cx-pie .cp-dato{display:flex;gap:10px;margin-bottom:12px}.cx-pie .cp-dato svg{flex:none;width:20px;height:20px;color:#f3c98b;margin-top:1px}' +
+      '.cx-pie .cp-dato b{color:#fff;font-weight:600}' +
+      '.cx-pie .cp-redes{display:flex;gap:10px;margin-top:18px}' +
+      '.cx-pie .cp-redes a{width:44px;height:44px;border-radius:50%;border:1px solid #444;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff!important}' +
+      '.cx-pie .cp-redes a:hover{border-color:#f3c98b;color:#f3c98b!important}' +
+      '.cx-pie .cp-logos{display:flex;flex-wrap:wrap;gap:18px 40px;border-top:1px solid #2c2c2c;margin-top:32px;padding-top:22px}' +
+      '.cx-pie .cp-logos>div>span{display:block;font-size:13px;color:#aaa;margin-bottom:8px}' +
+      '.cx-pie .footer__top__icons{display:flex;flex-wrap:wrap;gap:6px;max-width:none;width:auto;margin:0}' +
+      '.cx-pie .footer__top__icon{margin:0;border-radius:4px}' +
+      'footer.footer .footer__bottom{border-top:1px solid #2c2c2c;background:#111}footer.footer .footer__bottom__copyright-text{color:#aaa!important}' +
+      'footer.footer .footer__bottom__copyright-empretienda-logo{filter:invert(1);opacity:.75}' +
+      '@media(max-width:900px){.cx-pie .cp-cols{grid-template-columns:1fr 1fr;gap:30px 20px}.cx-pie .cp-cols>div:first-child{grid-column:1/-1}.cx-pie li{padding:8px 0}}' +
+      '@media(max-width:960px){.cx-pie{padding:36px 20px 24px}}@media(max-width:640px){footer.footer .footer__bottom{padding-bottom:70px}}';
+
+    var lista = function (t, l) {
+      return '<div><h3>' + t + '</h3><ul>' + l.map(function (x) { return '<li><a href="' + x[1] + '"' + (x[2] || '') + '>' + x[0] + '</a></li>'; }).join('') + '</ul></div>';
+    };
+    var box = document.createElement('div');
+    box.className = 'cx-pie';
+    box.innerHTML = '<div class="cp-cols"><div><h3>Canamo · Fábrica de calzado</h3>' +
+      '<a class="cp-dato" href="' + LOCAL.mapa + '" target="_blank" rel="noopener">' + LOCAL.pin + '<span><b>' + LOCAL.dir + '</b><br>' + LOCAL.barrio + '</span></a>' +
+      '<div class="cp-dato">' + icono('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>') + '<span>' +
+      LOCAL.horas.slice(0, 2).map(function (h) { return h[0] + ': <b>' + h[1] + '</b>'; }).join('<br>') + '</span></div>' +
+      '<a class="cp-dato" href="' + LOCAL.wa + '" target="_blank" rel="noopener">' + icono('<path d="M21 11.500a8.5 8.5 0 0 1-12.6 7.400L3 21l2.1-5.300A8.5 8.5 0 1 1 21 11.500z"/>') + '<span>WhatsApp <b>11 7840-4747</b></span></a>' +
+      '<div class="cp-redes"><a href="https://www.instagram.com/canamo.calzado/" target="_blank" rel="noopener" aria-label="Instagram de Canamo"><i class="fab fa-instagram"></i></a>' +
+      '<a href="https://www.facebook.com/Canamo-100576335054386" target="_blank" rel="noopener" aria-label="Facebook de Canamo"><i class="fab fa-facebook-f"></i></a></div></div>' +
+      lista('Comprar', [['Borcegos', '/borcegos'], ['Zapatos', '/zapatos'], ['Zapatillas y zuecos', '/zapatillas'], ['Accesorios', '/accesorios'], ['Ofertas', '/ofertas']]) +
+      lista('Ayuda', [['Guía de talles', '/guia-de-talles'], ['Entregas', '/entregas'], ['Cambios y devoluciones', '/cambios-y-devoluciones'], ['Política de privacidad', '/politica-de-privacidad'], ['Botón de arrepentimiento', '#regret-modal', ' uk-toggle']]) +
+      lista('Canamo', [['Nuestra historia', '/nuestra-historia'], ['Nuestra fábrica', '/fabrica-de-calzado-en-mataderos'], ['Opiniones', '/opiniones'], ['Blog', '/blog']]) +
+      '</div><div class="cp-logos"></div>';
+    var fila = box.querySelector('.cp-logos');
+    [].forEach.call(logos, function (l, i) {
+      var d = document.createElement('div');
+      d.innerHTML = '<span>' + (i ? 'Medios de envío' : 'Medios de pago') + '</span>';
+      d.appendChild(l);
+      fila.appendChild(d);
+    });
+    document.head.appendChild(st);
+    pie.insertBefore(box, top);
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Datos de la empresa para Google (solo en la home): nombre, logo,   */
   /* direccion, horarios, telefono y redes. Une la web con la ficha de  */
   /* Google Maps, Instagram y Facebook.                                 */
@@ -666,7 +832,8 @@
       alternateName: 'Canamo Fábrica de Calzados',
       url: 'https://www.canamo.com.ar/',
       logo: 'https://d22fxaf9t8d39k.cloudfront.net/3509ce1d12c19379d0be911b24cd471fa5f2629332f58e72183a7ef058193d8410140.png',
-      image: 'https://d22fxaf9t8d39k.cloudfront.net/3509ce1d12c19379d0be911b24cd471fa5f2629332f58e72183a7ef058193d8410140.png',
+      image: ['https://d22fxaf9t8d39k.cloudfront.net/3509ce1d12c19379d0be911b24cd471fa5f2629332f58e72183a7ef058193d8410140.png', datosLocal().foto],
+      hasMap: datosLocal().mapa,
       description: 'Fábrica de calzado en Mataderos, Buenos Aires. Borcegos, zapatos y zapatillas directo de fábrica, con envíos a todo el país.',
       telephone: '+54 11 7840-4747',
       email: 'canhamoindumentaria@gmail.com',
