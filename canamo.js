@@ -209,6 +209,7 @@
     var g = guiaBlog(desc);
     if (g) desc.insertAdjacentHTML('beforeend', g);
   });
+  try { resenasProducto(); } catch (e) {}
 
   // Tipo de horma: depende del producto. Para cambiar un texto o agregar un producto, editar HORMAS.
   var HORMAS = {
@@ -2857,6 +2858,118 @@
   /* No se ven en la tienda: Google los lee para mostrar precio y       */
   /* disponibilidad en los resultados de busqueda.                      */
   /* ------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------ */
+  /* Opiniones por producto                                              */
+  /* Son respuestas reales del formulario que llega por mail a los 20    */
+  /* dias de la compra. Solo las que autorizaron publicar, TODAS (buenas */
+  /* y malas) y con el texto tal cual. Para sumar una: agregar una linea */
+  /* [nombre, estrellas, fecha, talle, texto, respuesta de Canamo].      */
+  /* ------------------------------------------------------------------ */
+  function resenasDe(p) {
+    var R = {
+      '/zapatillas/zueco-coco-color-suela': [
+        ['Ariel', 5, '2026-12-26', 'Justo', 'Muy cómodos, calce excelente, muy buena calidad y excelente diseño. Lo uso muchisimo'],
+        ['Guillermo', 3, '2026-12-26', 'Justo', 'El Producto es Muy Bueno. La calidad del cuero, capellada, suela y plantares de excelente calce. Relación muy competitiva de precio y calidad. El Proceso de Logística es muy malo. Si bien están expresas las condiciones en la página, a los tiempos de producción se suman los del repartidor logístico que son muy variables y engorrosos. El producto es excelent, la logística muy deficiente.',
+          'Gracias, Guillermo, por contarlo con tanto detalle. Es así: a nuestros 2 a 8 días hábiles de preparación se les suma el tiempo del correo, que varía según la zona. Una aclaración para quien lo lea: el zueco es de microfibra sintética, no de cuero.'],
+        ['Roberto', 5, '2026-12-23', 'Justo', 'Muy bueno estéticamente y cómodo'],
+        ['Pablo', 5, '2026-12-26', 'Justo', '']
+      ],
+      '/zapatillas/pancha-canamo-lona-tostado': [
+        ['Mariano', 5, '2026-12-26', 'Justo', 'Soy muy cómodas, excelente calidad...las puedo combinar con bermudas, jeans, mallas.... felicitaciones por el producto logrado!!!'],
+        ['Valeria', 5, '2026-12-21', 'Justo', 'Cómodas y buena calidad']
+      ],
+      '/zapatillas/pancha-canamo-lona-negra': [
+        ['Sebastian', 5, '2026-12-26', 'Justo', 'Muy comodas. Menos mal que pedí un número más']
+      ],
+      '/borcegos/borcego-tison-camel-edicion-limitada': [
+        ['Zindor', 5, '2026-12-26', 'Justo', 'Muy buena opción, más económica pero con gran calidad. Me gusta que sea de cuero; son más fáciles de cuidar e hidratar.',
+          '¡Gracias, Zindor! Una aclaración para quien lo lea: el Tison Camel es de cuero sintético.'],
+        ['María', 5, '2026-12-22', 'Justo', 'Excelente calidad!!']
+      ],
+      '/borcegos/borcego-tison-negro': [
+        ['Marcelo', 5, '2026-12-26', 'Justo', '']
+      ],
+      '/borcegos/borcego-negro-milan-con-cierre': [
+        ['Renato', 5, '2026-12-26', 'Justo', 'Me encanta el material de los borcegos y lo cómodos que son.']
+      ],
+      '/zapatos/zapato-nazare-negro-base-negra-acordonado': [
+        ['Alan', 5, '2026-12-22', 'Justo', 'Muy bueno tanto en comodidad, talle y calidad. Ya tengo los borcegos y son una locura']
+      ],
+      '/zapatillas/dc-negra-cosida-zapatilla-urbana-base-negra': [
+        ['Miguel', 5, '2026-12-26', 'Justo', 'Un poco ajustada, pero nada, con el tiempo tomará mejor la forma. Me gusta, estoy satisfecho.']
+      ]
+    };
+    return R[p.replace(/\/$/, '').toLowerCase()] || [];
+  }
+  function promedioDe(l) {
+    return Math.round(l.reduce(function (a, r) { return a + r[1]; }, 0) / l.length * 10) / 10;
+  }
+
+  function resenasProducto() {
+    var l = resenasDe(location.pathname), n = l.length;
+    var h1 = document.querySelector('.product-vip__title');
+    if (!n || !h1 || document.querySelector('.cxr')) return;
+    var prom = promedioDe(l), promTxt = String(prom).replace('.', ','), cuantas = n + (n == 1 ? ' opinión' : ' opiniones');
+    var MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    function estrellas(v) {
+      return '<span class="cxr-e" role="img" aria-label="' + String(v).replace('.', ',') + ' de 5 estrellas"><i style="width:' + v * 20 + '%"></i></span>';
+    }
+
+    var st = document.createElement('style');
+    st.textContent = [
+      '.cxr-e{display:inline-block;position:relative;font-size:17px;line-height:1;letter-spacing:2px;white-space:nowrap;vertical-align:-1px}',
+      '.cxr-e:before,.cxr-e i:before{content:"★★★★★"}.cxr-e:before{color:#ddd6cb}',
+      '.cxr-e i{position:absolute;left:0;top:0;overflow:hidden;color:#c98a1b;font-style:normal}',
+      '.cxr-s{display:inline-flex;align-items:center;gap:8px;margin:6px 0 10px;padding:4px 0;font-size:15px;color:inherit;text-decoration:none}',
+      '.cxr-s u{text-underline-offset:3px}',
+      '.cxr{margin:32px 0 8px;scroll-margin-top:110px}',
+      '.cxr h2{font-size:1.35rem;font-weight:600;margin:0 0 16px}',
+      '.cxr-r{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;background:#f6f1ea;border-radius:12px;padding:18px 20px}',
+      '.cxr-p{display:flex;align-items:center;gap:14px}.cxr-p b{font-size:2.6rem;line-height:1;font-weight:700}.cxr-p small{display:block;font-size:14px;margin-top:5px}',
+      '.cxr-t{font-size:15px;line-height:1.45}',
+      '.cxr ul{list-style:none;margin:0;padding:0}.cxr li{padding:18px 0;border-bottom:1px solid #0001;margin:0}',
+      '.cxr-c{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:15px}.cxr-c .cxr-e{font-size:15px}',
+      '.cxr-m{font-size:13px;color:#6b655c;margin:4px 0 0}',
+      '.cxr li p.cxr-x{font-size:15px;line-height:1.55;margin:8px 0 0;overflow-wrap:anywhere}',
+      '.cxr-a{margin:12px 0 0;padding:2px 0 2px 14px;border-left:2px solid #c98a1b;font-size:14px;line-height:1.5}',
+      '.cxr-f{font-size:13px;color:#6b655c;margin:14px 0 0;line-height:1.5}'
+    ].join('');
+    document.head.appendChild(st);
+
+    // Arriba: estrellas debajo del nombre; al tocarlas baja hasta las opiniones
+    h1.insertAdjacentHTML('afterend', '<a class="cxr-s" href="#opiniones">' + estrellas(prom) + '<b>' + promTxt + '</b><u>' + cuantas + '</u></a>');
+
+    var justos = l.filter(function (r) { return r[3] == 'Justo'; }).length;
+    var talle = n == 1 ? (justos ? 'El talle le quedó <b>justo</b>.' : '') :
+      justos == n ? 'A los ' + n + ' clientes el talle les quedó <b>justo</b>.' : 'A <b>' + justos + ' de ' + n + '</b> el talle les quedó justo.';
+    var html = '<h2>Opiniones de clientes</h2><div class="cxr-r"><div class="cxr-p"><b>' + promTxt + '</b><div>' + estrellas(prom) +
+      '<small>' + cuantas + '</small></div></div>' + (talle ? '<div class="cxr-t">' + talle + '</div>' : '') + '</div><ul>';
+    l.forEach(function (r) {
+      var f = r[2].split('-');
+      html += '<li><div class="cxr-c">' + estrellas(r[1]) + '<b>' + r[0] + '</b></div>' +
+        '<p class="cxr-m">Compra verificada · ' + MES[f[1] - 1] + ' de ' + f[0] + ' · Talle: ' + r[3].toLowerCase() + '</p>' +
+        (r[4] ? '<p class="cxr-x">' + r[4] + '</p>' : '') +
+        (r[5] ? '<div class="cxr-a"><b>Respuesta de Canamo:</b> ' + r[5] + '</div>' : '') + '</li>';
+    });
+    html += '</ul><p class="cxr-f">Son de personas que compraron este producto en canamo.com.ar. Se las pedimos por mail después de la compra y publicamos todas las que lo autorizan.</p>';
+
+    // La tienda trae la descripcion dos veces (compu y celular): va debajo de cada una
+    document.querySelectorAll('.product-vip__description').forEach(function (d) {
+      var caja = d.closest('.cxd') || d, s = document.createElement('section');
+      s.className = 'cxr' + (d.classList.contains('uk-visible@m') ? ' uk-visible@m' : '');
+      s.innerHTML = html;
+      caja.insertAdjacentElement('afterend', s);
+    });
+    document.querySelector('.cxr-s').addEventListener('click', function (e) {
+      e.preventDefault();
+      [].some.call(document.querySelectorAll('.cxr'), function (s) {
+        if (!s.offsetParent) return false;
+        s.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return true;
+      });
+    });
+  }
+
   function datosParaGoogle() {
     if (typeof s_producto === 'undefined' || typeof p_nombre === 'undefined') return;
     var canonical = document.querySelector('link[rel="canonical"]');
@@ -2938,6 +3051,17 @@
     };
     if (meta && meta.content) producto.description = meta.content;
     if (stock[0] && stock[0].idStock) producto.sku = String(stock[0].idStock);
+    // Opiniones reales de este producto (las mismas que se ven en la ficha)
+    var op = resenasDe(location.pathname);
+    if (op.length) {
+      producto.aggregateRating = { '@type': 'AggregateRating', ratingValue: promedioDe(op), reviewCount: op.length, bestRating: 5, worstRating: 1 };
+      producto.review = op.map(function (r) {
+        var v = { '@type': 'Review', author: { '@type': 'Person', name: r[0] }, datePublished: r[2],
+          reviewRating: { '@type': 'Rating', ratingValue: r[1], bestRating: 5, worstRating: 1 } };
+        if (r[4]) v.reviewBody = r[4];
+        return v;
+      });
+    }
 
     // Ruta: Inicio > Categoria > Producto
     var migas = [], pos = 1;
