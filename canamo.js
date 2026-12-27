@@ -127,10 +127,16 @@
   try { localHome(); } catch (e) {}
   try { piePagina(); } catch (e) {}
   try { navidad(); } catch (e) {}
+  try { vacaciones(); } catch (e) {}
   try { avisoTransferencia(); } catch (e) {}
   try { zoomFotos(); } catch (e) {}
   var form = document.getElementById('add_to_cart-form');
-  if (!form || typeof stock === 'undefined') return; // no es una pagina de producto
+  if (typeof stock === 'undefined') return; // no es una pagina de producto
+  if (!form) { // producto sin stock: la tienda saca el formulario, pero la ficha conserva solapas, opiniones y datos para Google
+    if (!document.querySelector('.product-vip__title')) return;
+    form = document.createElement('form');
+  }
+  if (etapaVacaciones() == 2) form = document.createElement('form'); // de vacaciones: sin botones de compra en la ficha ni en las fotos
 
   try { datosParaGoogle(); } catch (e) {}
   try { envioDirecto(form); } catch (e) {}
@@ -471,6 +477,7 @@
     });
   }
 
+  if (etapaVacaciones() == 2) return; // de vacaciones no se ofrece sumar otros productos
   Promise.all(lista.slice(0, 5).map(cargar)).then(function (productos) {
     productos = productos.filter(Boolean);
     var campos = document.querySelector('.product-vip__fields');
@@ -658,10 +665,99 @@
   /* Si cambian los horarios: tocar datosLocal() aca y datosEmpresa().          */
   /* ------------------------------------------------------------------ */
   // Va como funcion porque canamo() arranca antes de que se carguen las variables de mas abajo
+  /* ------------------------------------------------------------------ */
+  /* Vacaciones de enero 2027 (usuario, 26/12). Etapas por fecha:        */
+  /*  1 = hasta el 30/12: "compra hasta el miercoles 30"                 */
+  /*  2 = desde el 31/12: "volvemos en febrero" + dejar el mail            */
+  /* El stock se pone en 0 a mano en Empretienda el 30/12 a la noche;    */
+  /* igual, en la etapa 2 la ficha esconde la compra.                    */
+  /* Al volver: cambiar VUELTA (etapa 0 desde ese dia) y reponer stock.  */
+  /* ------------------------------------------------------------------ */
+  function etapaVacaciones() {
+    var hoy = Date.now(), CORTE = Date.parse('2026-12-31T00:00:00-03:00'), VUELTA = Date.parse('2027-03-01T00:00:00-03:00');
+    return hoy < CORTE ? 1 : hoy < VUELTA ? 2 : 0;
+  }
+
+  function vacaciones() {
+    var e = etapaVacaciones(), p = location.pathname.replace(/\/$/, '');
+    if (!e || document.querySelector('.cxv,.cxv-t')) return;
+    var FOTO = 'https://hagenbuchgabriel-byte.github.io/canamo-tienda/mules-de-hombre-look-lino-pantalon-blanco.jpg';
+    var st = document.createElement('style');
+    st.textContent = '.cxv{max-width:1100px;margin:10px auto 40px;padding:0 16px}' +
+      '.cxv-in{display:grid;grid-template-columns:1.25fr 1fr;background:#f6f1ea;border-radius:22px;overflow:hidden}' +
+      '.cxv-x{padding:44px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}' +
+      '.cxv h2{font-size:38px;font-weight:700;line-height:1.12;margin:0 0 14px;color:#111;text-transform:none;letter-spacing:0}' +
+      '.cxv p{font-size:16px;line-height:1.6;color:#3b362f;margin:0 0 20px}' +
+      '.cxv-b{background:#111;color:#fff!important;border-radius:999px;padding:14px 28px;font-weight:700;text-decoration:none}.cxv-b:hover{background:#333}' +
+      '.cxv p.cxv-n{font-size:14px;margin:16px 0 0;color:#6b655c}' +
+      '.cxv-f{position:relative;min-height:360px}.cxv-f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}' +
+      '.cxv-t{background:#f6f1ea;border-left:4px solid #c98a1b;border-radius:8px;padding:13px 16px;margin:14px 0;font-size:15px;line-height:1.5;color:#111}' +
+      '.cxv-p{background:#f6f1ea;border-radius:12px;padding:22px 20px;margin:4px 0 12px}' +
+      '.cxv-p h3{font-size:20px;font-weight:700;margin:0 0 8px;color:#111;text-transform:none;letter-spacing:0}.cxv-p p{font-size:15px;line-height:1.5;margin:0 0 14px;color:#3b362f}' +
+      '.cxv-m{width:100%;max-width:460px}.cxv-m .newsletter__container__form{display:flex;gap:8px;align-items:flex-start;width:100%;margin:0}' +
+      '.cxv-m .newsletter__container__input{flex:1;width:auto;margin:0;min-width:0}.cxv-m .field{margin:0}.cxv-m .field__input{width:100%;height:48px;background:#fff;border:1px solid #b9b1a4;font-size:16px}' +
+      '.cxv-m .newsletter__container__button{margin:0;width:auto}.cxv-m #newsletter-btn{height:48px;min-width:110px;background:#111!important;color:#fff!important}' +
+      '@media(max-width:800px){.cxv-in{grid-template-columns:1fr}.cxv-f{min-height:300px;order:-1}.cxv-x{padding:28px 22px}.cxv h2{font-size:29px}.cxv-b{align-self:stretch;text-align:center}}';
+    document.head.appendChild(st);
+
+    // Se usa el mismo formulario de novedades de la tienda (el del pie): se muda de lugar, no se copia
+    var mudarForm = function (a) {
+      var f = document.getElementById('newsletter-form'), pie = document.querySelector('.newsletter');
+      if (!f || !a) return;
+      a.appendChild(f);
+      if (pie) pie.style.display = 'none';
+      var b = document.getElementById('newsletter-btn');
+      if (b) { b.textContent = 'Avisame'; b.setAttribute('data-label', 'Avisame'); }
+    };
+    var CAMBIOS = 'Los cambios que pidas en enero los resolvemos en febrero.';
+    var tira = function (ref, donde, html) {
+      if (!ref) return;
+      ref.insertAdjacentHTML(donde, '<div class="cxv-t">' + html + '</div>');
+    };
+
+    if (p === '') {
+      var ref = document.querySelector('.block-products-set');
+      if (!ref) return;
+      var box = document.createElement('section');
+      box.className = 'cxv';
+      box.innerHTML = '<div class="cxv-in"><div class="cxv-x">' + (e == 1 ?
+        '<h2>Nos vamos de vacaciones</h2><p><b>Comprá hasta el miércoles 30 de diciembre</b> y lo despachamos antes de irnos. Volvemos en febrero.</p>' +
+        '<a class="cxv-b" href="/productos">Ver todo el calzado</a>' +
+        '<p class="cxv-n">Último día de retiro en el local: miércoles 30, de 13 a 19 h. ' + CAMBIOS + '</p>' :
+        '<h2>Estamos de vacaciones</h2><p><b>Volvemos en febrero.</b> Dejanos tu mail y te avisamos apenas haya stock.</p><div class="cxv-m"></div>' +
+        '<p class="cxv-n">¿Ya compraste y querés un cambio? Escribinos por WhatsApp dentro de los 10 días de recibirlo y lo resolvemos en febrero.</p>') +
+        '</div><div class="cxv-f"><img src="' + FOTO + '" alt="Zueco Coco color suela de hombre con pantalón de lino, de Canamo"></div></div>';
+      ref.insertAdjacentElement('beforebegin', box);
+      if (e == 2) mudarForm(box.querySelector('.cxv-m'));
+      return;
+    }
+    var feed = document.querySelector('.products-feed__content');
+    if (feed) return tira(feed, 'beforebegin', e == 1 ?
+      '<b>Comprá hasta el miércoles 30 de diciembre</b> y lo despachamos antes de irnos de vacaciones. Volvemos en febrero.' :
+      '<b>Estamos de vacaciones y volvemos en febrero.</b> Entrá al modelo que te guste y dejanos tu mail: te avisamos apenas haya stock.');
+
+    var form = document.getElementById('add_to_cart-form');
+    if (e == 1 && form) {
+      var comprar = form.querySelector('button[type=submit]');
+      return tira(comprar || form, 'afterend', '<b>Comprá hasta el miércoles 30 de diciembre</b> y lo despachamos antes de irnos de vacaciones. ' + CAMBIOS);
+    }
+    var sin = document.querySelector('.product-vip__out-of-stock') || form;
+    if (e == 2 && sin) {
+      var c = document.createElement('div');
+      c.className = 'cxv-p';
+      c.innerHTML = '<h3>Volvemos en febrero</h3><p>Estamos de vacaciones. Dejanos tu mail y te avisamos apenas haya stock.</p><div class="cxv-m"></div>';
+      sin.parentNode.insertBefore(c, sin);
+      sin.style.display = 'none';
+      mudarForm(c.querySelector('.cxv-m'));
+      var env = document.getElementById('shipment_cost-form'); // en enero no hay envios: sin calculador ni "2 a 8 dias"
+      if (env) env.style.display = 'none';
+    }
+  }
+
   function datosLocal() { return {
     dir: 'Av. Larrazábal 1642',
     barrio: 'Mataderos, CABA (C1440CUV)',
-    horas: [['Lunes, miércoles y viernes', '13 a 19 h'], ['Sábados', '10 a 13 h'], ['Martes, jueves y domingos', 'Cerrado']],
+    horas: etapaVacaciones() == 2 ? [['Enero', 'cerrado por vacaciones'], ['Volvemos', 'en febrero']] : [['Lunes, miércoles y viernes', '13 a 19 h'], ['Sábados', '10 a 13 h'], ['Martes, jueves y domingos', 'Cerrado']],
     mapa: 'https://www.google.com/maps/place/?q=place_id:ChIJ90_lifbJvJURF_RPEvAnSWo',
     ruta: 'https://www.google.com/maps/dir/?api=1&destination=Canamo%2C%20Av.%20Larraz%C3%A1bal%201642&destination_place_id=ChIJ90_lifbJvJURF_RPEvAnSWo',
     wa: 'https://wa.me/541178404747?text=Hola%2C%20quiero%20hacer%20una%20consulta',
