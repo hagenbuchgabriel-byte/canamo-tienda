@@ -141,6 +141,7 @@
   try { datosParaGoogle(); } catch (e) {}
   try { envioDirecto(form); } catch (e) {}
   try { visorCompra(form); } catch (e) {}
+  try { barraCompra(form); } catch (e) {}
   try { cuotasRapidas(); } catch (e) {}
 
   /* ------------------------------------------------------------------ */
@@ -2379,6 +2380,84 @@
     }, true);
     // La tienda vacía el ícono de carga cuando abre la ventana
     new MutationObserver(function () { if (cargando && !giro.childNodes.length) listo(); }).observe(giro, { childList: true });
+  }
+
+  // Producto: barra con "Agregar al carrito" que acompaña el scroll (27/12, idea del usuario).
+  // Aparece recién cuando el botón de la ficha queda arriba, fuera de la pantalla. Usa ese mismo botón.
+  function barraCompra(form) {
+    var btn = document.getElementById('add_to_cart-btn');
+    if (!btn || !form.contains(btn) || document.querySelector('.cxb')) return;
+    var attrs = document.getElementById('product-vip__attributes'), tocados = {};
+    var esc = function (t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML.replace(/"/g, '&quot;'); };
+    var st = document.createElement('style');
+    st.textContent = '.cxb{position:fixed;left:0;right:0;bottom:var(--cookie-banner-offset,0px);z-index:970;background:#fff;border-top:1px solid #e3e3e3;box-shadow:0 -6px 20px rgba(0,0,0,.08);transform:translateY(110%);visibility:hidden;transition:transform .25s ease,visibility .25s}' +
+      '.cxb.on{transform:none;visibility:visible}' +
+      '.cxb-in{max-width:1100px;margin:0 auto;box-sizing:border-box;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px}' +
+      '.cxb img{width:52px;height:52px;object-fit:cover;border-radius:8px;flex:none}' +
+      '.cxb-t{flex:1;min-width:0;color:#111;line-height:1.3}' +
+      '.cxb-t b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '.cxb-t span{font-size:16px;font-weight:700}.cxb-t small{font-size:13px;color:#555;margin-left:8px;white-space:nowrap}' +
+      '.cxb button{flex:none;height:50px;border:0;border-radius:10px;padding:0 34px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}' +
+      '.cxb-falta{outline:2px solid #b00020;outline-offset:8px;border-radius:4px}' +
+      '.cxb-av{margin:0 0 8px;color:#b00020;font-size:14px;font-weight:600}' +
+      'footer.footer .footer__bottom{padding-bottom:90px!important}' +
+      '@media(max-width:700px){.cxb img,.cxb-t b{display:none}.cxb-t small{display:block;margin:0}.cxb button{padding:0 22px}}' +
+      '@media(prefers-reduced-motion:reduce){.cxb{transition:none}}';
+    document.head.appendChild(st);
+
+    var barra = document.createElement('div');
+    barra.className = 'cxb';
+    barra.innerHTML = '<div class="cxb-in"><img src="' + esc(i_link_principal) + '" alt=""><div class="cxb-t"><b>' + esc(p_nombre) + '</b><span></span><small></small></div>' +
+      '<button type="button" class="background--primary contrast_text--primary">Agregar al carrito</button></div>';
+    document.body.appendChild(barra);
+
+    var grupos = function () {
+      return attrs ? [].slice.call(attrs.querySelectorAll('.product-vip__attribute')).map(function (g) {
+        var n = g.querySelector('.product-vip__attribute-name');
+        return { caja: g, nombre: n ? n.textContent.trim() : '', varios: g.querySelectorAll('.product-vip__attribute-item').length > 1, sel: g.querySelector('.product-vip__attribute-item--selected') };
+      }).filter(function (g) { return g.varios; }) : [];
+    };
+    // La tienda deja marcado el primer talle: solo vale si lo tocó la persona
+    var listo = function (g) { return g.sel && tocados[g.sel.getAttribute('data-attribute-key')] === g.sel.getAttribute('data-value'); };
+    var pintar = function () {
+      var pv = document.querySelector('.product-vip__price-value');
+      barra.querySelector('span').textContent = pv && pv.firstChild ? pv.firstChild.textContent.trim().replace(/,00$/, '') : '';
+      barra.querySelector('small').textContent = grupos().filter(listo).map(function (g) { return g.nombre + ' ' + g.sel.getAttribute('data-value'); }).join(' · ');
+    };
+    var limpiar = function () {
+      [].forEach.call(form.querySelectorAll('.cxb-falta'), function (x) { x.classList.remove('cxb-falta'); });
+      var a = form.querySelector('.cxb-av');
+      if (a) a.parentNode.removeChild(a);
+    };
+    if (attrs) attrs.addEventListener('click', function (e) {
+      var it = e.target.closest('.product-vip__attribute-item');
+      if (!it) return;
+      tocados[it.getAttribute('data-attribute-key')] = it.getAttribute('data-value');
+      limpiar();
+      setTimeout(pintar, 120);
+    }, true);
+    barra.querySelector('button').addEventListener('click', function () {
+      var f = grupos().filter(function (g) { return !listo(g); })[0];
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: 'barra_compra', barra_accion: f ? 'falta_talle' : 'agregar' });
+      if (!f) { btn.click(); return; }
+      limpiar();
+      f.caja.classList.add('cxb-falta');
+      f.caja.insertAdjacentHTML('afterbegin', '<p class="cxb-av">Elegí tu ' + esc(f.nombre.toLowerCase()) + ' para agregarlo al carrito</p>');
+      window.scrollTo({ top: f.caja.getBoundingClientRect().top + window.pageYOffset - 150, behavior: sinMovimiento() ? 'auto' : 'smooth' });
+    });
+    var espera = false;
+    var mirar = function () {
+      espera = false;
+      var ver = btn.getBoundingClientRect().bottom < 90; // el botón de la ficha ya quedó tapado por el menú de arriba
+      if (ver === barra.classList.contains('on')) return;
+      if (ver) pintar();
+      barra.classList.toggle('on', ver);
+    };
+    var pedir = function () { if (!espera) { espera = true; requestAnimationFrame(mirar); } };
+    window.addEventListener('scroll', pedir, { passive: true });
+    window.addEventListener('resize', pedir);
+    pedir();
   }
 
   // Producto: foto en grande con tarjeta de compra abajo (24/12, idea del usuario).
