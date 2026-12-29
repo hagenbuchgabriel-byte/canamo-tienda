@@ -823,7 +823,7 @@
     info.className = 'cx-info';
     info.innerHTML =
       '<div>' + icono('<path d="M2 6h12v10H2zM14 10h4l4 3.500V16h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>') + '<b>Envíos a todo el país</b><p>Despachamos en 2 a 8 días hábiles por el correo que elijas.</p></div>' +
-      '<div>' + icono('<path d="M4 9h14l-4-4M20 15H6l4 4"/>') + '<b>Cambios por talle</b><p>Del mismo artículo, hasta 10 días, sin excepción.</p></div>' +
+      '<div>' + icono('<path d="M4 9h14l-4-4M20 15H6l4 4"/>') + '<b>Cambios de talle o modelo</b><p>Hasta 10 días desde que te llega, sin uso.</p></div>' +
       '<div>' + icono('<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/>') + '<b>Retiro sin cargo</b><p>En nuestro local de Mataderos, coordinando antes por WhatsApp.</p></div>';
 
     var sec = document.createElement('section');
