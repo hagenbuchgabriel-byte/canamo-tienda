@@ -680,9 +680,56 @@
     return hoy < CORTE ? 0 : hoy < VUELTA ? 2 : 0;
   }
 
+  /* Cartel emergente de vacaciones: una vez por dia, no sale en el pago ni en el pedido. */
+  /* En el celular es una tarjeta abajo: Google castiga los que tapan toda la pantalla.  */
+  function avisoVacaciones() {
+    var K = 'canamo_vacaciones', hoy = new Date().toDateString();
+    if (/^\/(checkout|order|cart|carrito)/.test(location.pathname) || document.querySelector('.cxw')) return;
+    try { if (localStorage.getItem(K) == hoy) return; } catch (x) {}
+    var st = document.createElement('style');
+    st.textContent = '.cxw{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px;animation:cxw .25s ease}' +
+      '@keyframes cxw{from{opacity:0}}' +
+      '.cxw-in{position:relative;display:grid;grid-template-columns:1.2fr 1fr;width:100%;max-width:760px;background:#f6f1ea;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3)}' +
+      '.cxw-t{padding:46px 38px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}' +
+      '.cxw h2{font-size:32px;font-weight:700;line-height:1.15;margin:0 0 12px;color:#111;text-transform:none;letter-spacing:0;text-align:left}' +
+      '.cxw p{font-size:16px;line-height:1.55;margin:0 0 22px;color:#3b362f}' +
+      '.cxw-f{min-height:380px;background:url(https://hagenbuchgabriel-byte.github.io/canamo-tienda/mules-de-hombre-look-lino-pantalon-blanco.jpg) 50% 100%/cover}' +
+      '.cxw button{font-family:inherit;cursor:pointer}' +
+      '.cxw-m{background:#111;color:#fff;border:0;border-radius:999px;padding:14px 28px;font-size:16px;font-weight:700}.cxw-m:hover{background:#333}' +
+      '.cxw-x{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#111;font-size:26px;line-height:1;padding:0;z-index:1}' +
+      '@media(max-width:800px){.cxw{inset:auto 12px calc(12px + var(--cookie-banner-offset,0px)) 12px;background:none;padding:0;display:block}.cxw-in{grid-template-columns:1fr;border-radius:18px}.cxw-f{display:none}' +
+      '.cxw-t{padding:22px 20px}.cxw h2{font-size:22px;margin:0 48px 8px 0}.cxw p{font-size:15px;margin:0 0 16px}.cxw-m{width:100%}.cxw-x{top:8px;right:8px;background:transparent}}';
+    document.head.appendChild(st);
+    setTimeout(function () {
+      var d = document.createElement('div'), antes = document.activeElement;
+      d.className = 'cxw';
+      d.innerHTML = '<div class="cxw-in" role="dialog" aria-labelledby="cxw-h"><button type="button" class="cxw-x" aria-label="Cerrar">&times;</button>' +
+        '<div class="cxw-t"><h2 id="cxw-h">Salimos de vacaciones</h2><p><b>Volvemos en febrero.</b> Dejanos tu mail y te avisamos apenas haya stock.</p>' +
+        '<button type="button" class="cxw-m">Dejar mi mail</button></div><div class="cxw-f"></div></div>';
+      var tecla = function (ev) { if (ev.key == 'Escape') cerrar(); };
+      var cerrar = function () {
+        try { localStorage.setItem(K, hoy); } catch (x) {}
+        document.removeEventListener('keydown', tecla);
+        d.remove();
+        if (antes && antes.focus) antes.focus({ preventScroll: true });
+      };
+      d.addEventListener('click', function (ev) {
+        if (ev.target.className == 'cxw-m') {
+          cerrar();
+          var f = document.getElementById('newsletter-form'), i = f && f.querySelector('input:not([type=hidden])');
+          if (i) { i.focus({ preventScroll: true }); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        } else if (ev.target == d || ev.target.className == 'cxw-x') cerrar();
+      });
+      document.addEventListener('keydown', tecla);
+      document.body.appendChild(d);
+      d.querySelector('.cxw-x').focus({ preventScroll: true });
+    }, 1500);
+  }
+
   function vacaciones() {
     var e = etapaVacaciones(), p = location.pathname.replace(/\/$/, '');
     if (!e || document.querySelector('.cxv,.cxv-t')) return;
+    if (e == 2) avisoVacaciones();
     var FOTO = 'https://hagenbuchgabriel-byte.github.io/canamo-tienda/mules-de-hombre-look-lino-pantalon-blanco.jpg';
     var st = document.createElement('style');
     st.textContent = '.cxv{max-width:1100px;margin:10px auto 40px;padding:0 16px}' +
@@ -726,7 +773,7 @@
         '<h2>Nos vamos de vacaciones</h2><p><b>Comprá hasta el miércoles 30 de diciembre</b> y lo despachamos antes de irnos. Volvemos en febrero.</p>' +
         '<a class="cxv-b" href="/productos">Ver todo el calzado</a>' +
         '<p class="cxv-n">Último día de retiro en el local: miércoles 30, de 13 a 19 h. ' + CAMBIOS + '</p>' :
-        '<h2>Cerrado por vacaciones</h2><p><b>Volvemos en febrero.</b> Dejanos tu mail y te avisamos apenas haya stock.</p><div class="cxv-m"></div>' +
+        '<h2>Salimos de vacaciones</h2><p><b>Volvemos en febrero.</b> Dejanos tu mail y te avisamos apenas haya stock.</p><div class="cxv-m"></div>' +
         '<p class="cxv-n">¿Ya compraste y querés un cambio? Escribinos por WhatsApp dentro de los 10 días de recibirlo y lo resolvemos en febrero.</p>') +
         '</div><div class="cxv-f"><img src="' + FOTO + '" alt="Zueco Coco color suela de hombre con pantalón de lino, de Canamo"></div></div>';
       ref.insertAdjacentElement('beforebegin', box);
@@ -835,7 +882,7 @@
       '<p>Vení a probarte los borcegos, zapatos y zapatillas que fabricamos acá desde 2020, y llevátelos directo de fábrica.</p>' +
       '<a class="cl-dir" href="' + LOCAL.mapa + '" target="_blank" rel="noopener">' + LOCAL.pin + '<span><b>' + LOCAL.dir + '</b>' + LOCAL.barrio + '</span></a>' +
       '<dl>' + LOCAL.horas.map(function (h) { return '<div><dt>' + h[0] + '</dt><dd>' + h[1] + '</dd></div>'; }).join('') + '</dl>' +
-      '<p class="cl-nota">Antes de venir, coordiná por WhatsApp.</p>' +
+      '<p class="cl-nota">' + (etapaVacaciones() == 2 ? 'Volvemos a atender en el local en febrero.' : 'Antes de venir, coordiná por WhatsApp.') + '</p>' +
       '<div class="cl-btns"><a href="' + LOCAL.ruta + '" target="_blank" rel="noopener">Cómo llegar</a><a href="' + LOCAL.wa + '" target="_blank" rel="noopener">WhatsApp</a></div></div></div>';
 
     // Looks: cada foto va a su producto (antes habia 2 imagenes que sacaban a la gente a Instagram)
@@ -1899,6 +1946,10 @@
     btns.className = 'fb-btns';
     btns.innerHTML = '<a href="/borcegos">Ver borcegos</a><a href="/nuestra-historia">Nuestra historia</a><a href="/opiniones">Opiniones</a>' +
       '<a class="fb-wa" href="https://wa.me/541178404747?text=Hola!%20Quiero%20visitar%20la%20f%C3%A1brica" target="_blank" rel="noopener">Coordiná tu visita</a>';
+    if (etapaVacaciones() == 2) { // de vacaciones no hay visitas; el boton vuelve solo
+      btns.querySelector('.fb-wa').remove();
+      c.insertAdjacentHTML('beforeend', '<p><b>Estamos de vacaciones.</b> Retomamos las visitas a la fábrica en febrero.</p>');
+    }
     c.appendChild(btns);
 
     if (document.querySelector('script.cx-fabrica')) return;
