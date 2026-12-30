@@ -668,15 +668,16 @@
   // Va como funcion porque canamo() arranca antes de que se carguen las variables de mas abajo
   /* ------------------------------------------------------------------ */
   /* Vacaciones de enero 2027 (usuario, 26/12). Etapas por fecha:        */
-  /*  1 = hasta el 30/12: "compra hasta el miercoles 30"                 */
-  /*  2 = desde el 31/12: "volvemos en febrero" + dejar el mail            */
-  /* El stock se pone en 0 a mano en Empretienda el 30/12 a la noche;    */
+  /*  0 = sin cartel (el stock ya esta en 0 desde el 29/12 a la noche)    */
+  /*  2 = desde el 30/12 a las 18 h: "cerrado por vacaciones" + mail     */
+  /*  1 = aviso previo "compra hasta..." (se uso del 26 al 29/12)         */
+  /* Stock para reponer: seo/modelos/vacaciones/stock-antes-de-vacaciones.md */
   /* igual, en la etapa 2 la ficha esconde la compra.                    */
   /* Al volver: cambiar VUELTA (etapa 0 desde ese dia) y reponer stock.  */
   /* ------------------------------------------------------------------ */
   function etapaVacaciones() {
-    var hoy = Date.now(), CORTE = Date.parse('2026-12-31T00:00:00-03:00'), VUELTA = Date.parse('2027-03-01T00:00:00-03:00');
-    return hoy < CORTE ? 1 : hoy < VUELTA ? 2 : 0;
+    var hoy = Date.now(), CORTE = Date.parse('2026-12-30T18:00:00-03:00'), VUELTA = Date.parse('2027-03-01T00:00:00-03:00');
+    return hoy < CORTE ? 0 : hoy < VUELTA ? 2 : 0;
   }
 
   function vacaciones() {
@@ -725,7 +726,7 @@
         '<h2>Nos vamos de vacaciones</h2><p><b>Comprá hasta el miércoles 30 de diciembre</b> y lo despachamos antes de irnos. Volvemos en febrero.</p>' +
         '<a class="cxv-b" href="/productos">Ver todo el calzado</a>' +
         '<p class="cxv-n">Último día de retiro en el local: miércoles 30, de 13 a 19 h. ' + CAMBIOS + '</p>' :
-        '<h2>Estamos de vacaciones</h2><p><b>Volvemos en febrero.</b> Dejanos tu mail y te avisamos apenas haya stock.</p><div class="cxv-m"></div>' +
+        '<h2>Cerrado por vacaciones</h2><p><b>Volvemos en febrero.</b> Dejanos tu mail y te avisamos apenas haya stock.</p><div class="cxv-m"></div>' +
         '<p class="cxv-n">¿Ya compraste y querés un cambio? Escribinos por WhatsApp dentro de los 10 días de recibirlo y lo resolvemos en febrero.</p>') +
         '</div><div class="cxv-f"><img src="' + FOTO + '" alt="Zueco Coco color suela de hombre con pantalón de lino, de Canamo"></div></div>';
       ref.insertAdjacentElement('beforebegin', box);
@@ -735,7 +736,7 @@
     var feed = document.querySelector('.products-feed__content');
     if (feed) return tira(feed, 'beforebegin', e == 1 ?
       '<b>Comprá hasta el miércoles 30 de diciembre</b> y lo despachamos antes de irnos de vacaciones. Volvemos en febrero.' :
-      '<b>Estamos de vacaciones y volvemos en febrero.</b> Entrá al modelo que te guste y dejanos tu mail: te avisamos apenas haya stock.');
+      '<b>Cerrado por vacaciones. Volvemos en febrero.</b> Entrá al modelo que te guste y dejanos tu mail: te avisamos apenas haya stock.');
 
     var form = document.getElementById('add_to_cart-form');
     if (e == 1 && form) {
@@ -746,7 +747,7 @@
     if (e == 2 && sin) {
       var c = document.createElement('div');
       c.className = 'cxv-p';
-      c.innerHTML = '<h3>Volvemos en febrero</h3><p>Estamos de vacaciones. Dejanos tu mail y te avisamos apenas haya stock.</p><div class="cxv-m"></div>';
+      c.innerHTML = '<h3>Cerrado por vacaciones</h3><p><b>Volvemos en febrero.</b> Dejanos tu mail y te avisamos apenas haya stock.</p><div class="cxv-m"></div>';
       sin.parentNode.insertBefore(c, sin);
       sin.style.display = 'none';
       mudarForm(c.querySelector('.cxv-m'));
@@ -758,7 +759,7 @@
   function datosLocal() { return {
     dir: 'Av. Larrazábal 1642',
     barrio: 'Mataderos, CABA (C1440CUV)',
-    horas: etapaVacaciones() == 2 ? [['Enero', 'cerrado por vacaciones'], ['Volvemos', 'en febrero']] : [['Lunes, miércoles y viernes', '13 a 19 h'], ['Sábados', '10 a 13 h'], ['Martes, jueves y domingos', 'Cerrado']],
+    horas: etapaVacaciones() == 2 ? [['Hasta febrero', 'Cerrado por vacaciones']] : [['Lunes, miércoles y viernes', '13 a 19 h'], ['Sábados', '10 a 13 h'], ['Martes, jueves y domingos', 'Cerrado']],
     mapa: 'https://www.google.com/maps/place/?q=place_id:ChIJ90_lifbJvJURF_RPEvAnSWo',
     ruta: 'https://www.google.com/maps/dir/?api=1&destination=Canamo%2C%20Av.%20Larraz%C3%A1bal%201642&destination_place_id=ChIJ90_lifbJvJURF_RPEvAnSWo',
     wa: 'https://wa.me/541178404747?text=Hola%2C%20quiero%20hacer%20una%20consulta',
