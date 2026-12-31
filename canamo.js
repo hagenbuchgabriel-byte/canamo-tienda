@@ -746,6 +746,7 @@
       '.cxv-m{width:100%;max-width:460px}.cxv-m .newsletter__container__form{display:flex;gap:8px;align-items:flex-start;width:100%;margin:0}' +
       '.cxv-m .newsletter__container__input{flex:1;width:auto;margin:0;min-width:0}.cxv-m .field{margin:0}.cxv-m .field__input{width:100%;height:48px;background:#fff;border:1px solid #b9b1a4;font-size:16px}' +
       '.cxv-m .newsletter__container__button{margin:0;width:auto}.cxv-m #newsletter-btn{height:48px;min-width:110px;background:#111!important;color:#fff!important}' +
+      '.cxv-m .field--error .field__message{display:block!important;position:static;font-size:14px;line-height:1.4;margin:8px 0 0;color:#b3261e}.cxv .cxv-ok,.cxv-p .cxv-ok{background:#e6f1e4;border-radius:10px;padding:14px 16px;margin:0;font-size:15px;color:#1d4d1a}.cxv .cxv-er,.cxv-p .cxv-er{color:#b3261e;font-size:14px;margin:8px 0 0}' +
       '@media(max-width:800px){.cxv-in{grid-template-columns:1fr}.cxv-f{min-height:300px;order:-1}.cxv-x{padding:28px 22px}.cxv h2{font-size:29px}.cxv-b{align-self:stretch;text-align:center}}';
     document.head.appendChild(st);
 
@@ -757,6 +758,25 @@
       if (pie) pie.style.display = 'none';
       var b = document.getElementById('newsletter-btn');
       if (b) { b.textContent = 'Avisame'; b.setAttribute('data-label', 'Avisame'); }
+      // La tienda escribe el "ya te anotaste" en el pie, que aca esta escondido: se muestra en la caja
+      if (!pie) return;
+      new MutationObserver(function () {
+        var al = pie.querySelector('.alert');
+        if (!al) return;
+        if (/success/.test(al.className)) {
+          a.innerHTML = '<p class="cxv-ok" role="status"><b>¡Listo! Ya tenemos tu mail.</b> Te avisamos apenas haya stock.</p>';
+          this.disconnect();
+        } else {
+          var m = a.querySelector('.cxv-er') || a.appendChild(document.createElement('p'));
+          m.className = 'cxv-er';
+          m.textContent = 'No pudimos guardar tu mail. Probá de nuevo en un ratito.';
+        }
+      }).observe(pie, { childList: true, subtree: true });
+      var men = f.querySelector('.field__message');
+      if (men) new MutationObserver(function () {
+        var txt = 'Tu mail ya estaba anotado: te avisamos apenas haya stock.';
+        if (/ya se encuentra/i.test(men.textContent) && men.textContent != txt) men.textContent = txt;
+      }).observe(men, { childList: true, characterData: true, subtree: true });
     };
     var CAMBIOS = 'Los cambios que pidas en enero los resolvemos en febrero.';
     var tira = function (ref, donde, html) {
